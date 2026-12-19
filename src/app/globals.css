@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Golos Text", system-ui, -apple-system, sans-serif;
+  --font-hand: "Caveat", cursive;
+  --font-chalk: "Bad Script", "Caveat", cursive;
   --desk-surface: #1b151e;
   --album-black: #130f16;
   --album-card: #1c1620;

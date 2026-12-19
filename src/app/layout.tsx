@@ -1,31 +1,5 @@
 import type { Metadata } from "next";
-import { Bad_Script, Caveat, Cormorant_Garamond, Golos_Text } from "next/font/google";
 import "./globals.css";
-
-const cormorant = Cormorant_Garamond({
-  subsets: ["cyrillic", "latin"],
-  weight: ["500", "600", "700"],
-  style: ["normal", "italic"],
-  variable: "--font-display",
-});
-
-const golos = Golos_Text({
-  subsets: ["cyrillic", "latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-sans",
-});
-
-const caveat = Caveat({
-  subsets: ["cyrillic", "latin"],
-  weight: ["500", "600", "700"],
-  variable: "--font-hand",
-});
-
-const badScript = Bad_Script({
-  subsets: ["cyrillic", "latin"],
-  weight: ["400"],
-  variable: "--font-chalk",
-});
 
 export const metadata: Metadata = {
   title: "Наш альбом — Егор и Кира",
@@ -39,10 +13,19 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="ru"
-      className={`${cormorant.variable} ${golos.variable} ${caveat.variable} ${badScript.variable}`}
-    >
+    <html lang="ru">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600;1,700&family=Golos+Text:wght@400;500;600&display=swap"
+        />
+      </head>
       <body className="min-h-screen antialiased selection:bg-[#C76B85]/35 selection:text-white">
         {children}
       </body>
