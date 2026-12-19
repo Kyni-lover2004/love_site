@@ -13,25 +13,38 @@ function getLocalFilePath(): string {
   return path.join(process.cwd(), ".data", "store.json");
 }
 
+function cleanEnv(val: string | undefined): string {
+  return (val || "").trim().replace(/^["']|["']$/g, "");
+}
+
 function getSupabaseConfig(): { url: string; key: string } | null {
-  const url = (
-    process.env.SUPABASE_URL ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    ""
-  )
-    .trim()
-    .replace(/\/+$/, "");
-  const key = (
+  let url = cleanEnv(
+    process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL
+  ).replace(/\/+$/, "");
+  const key = cleanEnv(
     process.env.SUPABASE_SERVICE_ROLE_KEY ||
-    process.env.SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    ""
-  ).trim();
+      process.env.SUPABASE_ANON_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+  );
 
   if (!url || !key) {
     return null;
   }
+  if (!/^https?:\/\//i.test(url)) {
+    url = `https://${url}`;
+  }
   return { url, key };
+}
+
+function buildSupabaseHeaders(key: string): Record<string, string> {
+  const headers: Record<string, string> = {
+    apikey: key,
+  };
+  // Legacy JWT keys (eyJ...) require Authorization: Bearer; new sb_secret_... keys must NOT be sent as Bearer JWT
+  if (key.startsWith("eyJ")) {
+    headers.Authorization = `Bearer ${key}`;
+  }
+  return headers;
 }
 
 function getRedisClient(): Redis | null {
@@ -74,8 +87,7 @@ async function supabaseRead(): Promise<StoreState | null> {
     `${cfg.url}/rest/v1/kira_store?id=eq.${SUPABASE_ROW_ID}&select=data`,
     {
       headers: {
-        apikey: cfg.key,
-        Authorization: `Bearer ${cfg.key}`,
+        ...buildSupabaseHeaders(cfg.key),
         Accept: "application/json",
       },
       cache: "no-store",
@@ -101,8 +113,7 @@ async function supabaseWrite(state: StoreState): Promise<void> {
   const res = await fetch(`${cfg.url}/rest/v1/kira_store`, {
     method: "POST",
     headers: {
-      apikey: cfg.key,
-      Authorization: `Bearer ${cfg.key}`,
+      ...buildSupabaseHeaders(cfg.key),
       "Content-Type": "application/json",
       Prefer: "resolution=merge-duplicates",
     },

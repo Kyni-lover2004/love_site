@@ -48,9 +48,15 @@ export async function POST(req: Request) {
       maxAge: 60 * 60 * 24 * 30,
     });
     return res;
-  } catch {
+  } catch (err) {
+    const message = err instanceof Error ? err.message : "Unknown error";
+    console.error("Login error:", message);
     return NextResponse.json(
-      { error: "Не получилось выполнить вход." },
+      {
+        error: message.includes("Supabase")
+          ? `Ошибка подключения к Supabase: ${message}`
+          : "Не получилось выполнить вход.",
+      },
       { status: 500 }
     );
   }

@@ -58,8 +58,9 @@ export async function verifyUserPassword(
     return verifyHashedPassword(password, dbHash);
   }
 
-  const envPassword =
-    userId === "egor" ? process.env.EGOR_PASSWORD : process.env.KIRA_PASSWORD;
+  const envPassword = (
+    userId === "egor" ? process.env.EGOR_PASSWORD : process.env.KIRA_PASSWORD
+  )?.trim();
 
   if (envPassword && envPassword.length > 0) {
     return safeEqualText(password, envPassword);
