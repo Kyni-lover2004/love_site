@@ -88,7 +88,8 @@ export interface PartnerNotification {
     | "love_message"
     | "heart"
     | "kiss"
-    | "photo_added";
+    | "photo_added"
+    | "opened";
   title: string;
   preview: string;
   targetTab: AppTab;
@@ -106,4 +107,4 @@ export interface StoreState {
   notifications: PartnerNotification[];
 }
 
-export type StorageBackend = "upstash" | "local-file" | "ephemeral-tmp";
+export type StorageBackend = "supabase" | "upstash" | "local-file" | "ephemeral-tmp";

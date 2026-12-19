@@ -315,6 +315,15 @@ export function AppShell({
 
       {/* Main Spread Content */}
       <main className="px-4 pt-7 sm:px-6 sm:pt-10">
+        {storageBackend === "ephemeral-tmp" && (
+          <div className="mx-auto mb-6 max-w-4xl rounded-xl border border-amber-400/35 bg-amber-500/12 px-4 py-3 text-xs leading-relaxed text-amber-100">
+            <strong>Внимание:</strong> облачная база ещё не подключена, поэтому
+            записи на Vercel сохраняются временно и не синхронизируются между
+            устройствами. Подключи <strong>Supabase</strong> или{" "}
+            <strong>Upstash Redis</strong> в настройках Vercel и сделай
+            Redeploy.
+          </div>
+        )}
         {activeTab === "today" && (
           <DailyLoveSection
             userId={userId}

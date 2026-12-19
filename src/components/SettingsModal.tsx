@@ -86,7 +86,7 @@ export function SettingsModal({
         <div className="mt-5 space-y-2.5 rounded-xl border border-white/12 bg-black/25 p-4 text-xs">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 font-medium text-[#EFE4EC]">
-              {storageBackend === "upstash" ? (
+              {storageBackend === "supabase" || storageBackend === "upstash" ? (
                 <Cloud className="h-4 w-4 text-[#C69BE0]" />
               ) : (
                 <HardDrive className="h-4 w-4 text-[#E3B482]" />
@@ -94,11 +94,13 @@ export function SettingsModal({
               Синхронизация базы
             </span>
             <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-medium text-[#EAD9EE]">
-              {storageBackend === "upstash"
-                ? "Upstash Redis (облако)"
-                : storageBackend === "ephemeral-tmp"
-                  ? "Временная (подключи Redis в Vercel)"
-                  : "Локальный файл (.data/store.json)"}
+              {storageBackend === "supabase"
+                ? "Supabase (облако)"
+                : storageBackend === "upstash"
+                  ? "Upstash Redis (облако)"
+                  : storageBackend === "ephemeral-tmp"
+                    ? "Временная (подключи Supabase или Redis)"
+                    : "Локальный файл (.data/store.json)"}
             </span>
           </div>
 

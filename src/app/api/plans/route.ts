@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
 import { getCurrentUser } from "@/lib/auth";
 import { pushPartnerNotification, sendTelegramAlert } from "@/lib/notifications";
 import { mutateStore, readStore } from "@/lib/storage";

@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+
+export const dynamic = "force-dynamic";
 import { getCurrentUser } from "@/lib/auth";
 import { EGOR_CONFESSIONS, KIRA_TEMPLATES } from "@/lib/confessions";
 import { pushPartnerNotification, sendTelegramAlert } from "@/lib/notifications";
@@ -238,18 +240,33 @@ export async function POST(req: Request) {
     const targetAuthor =
       body.targetAuthor ?? (userId === "kira" ? "egor" : "kira");
 
-    const updated = await mutateStore((state) => {
+    const result = await mutateStore((state) => {
       const entry = state.dailyEntries[date];
       if (!entry) return null;
       const msg = targetAuthor === "egor" ? entry.fromEgor : entry.fromKira;
       if (!msg) return null;
+      let notif = null;
       if (!msg.openedAt) {
         msg.openedAt = new Date().toISOString();
+        notif = pushPartnerNotification(state, {
+          actor: userId,
+          kind: "opened",
+          title:
+            userId === "kira"
+              ? "Кира прочитала твоё сегодняшнее признание"
+              : "Егор прочитал твою записку",
+          preview: msg.text,
+          targetTab: "today",
+        });
       }
-      return entry;
+      return { entry, notif };
     });
 
-    return NextResponse.json({ todayEntry: updated ?? { date } });
+    if (result?.notif) {
+      await sendTelegramAlert(result.notif);
+    }
+
+    return NextResponse.json({ todayEntry: result?.entry ?? { date } });
   }
 
   if (action === "toggle_heart" || action === "toggle_kiss") {

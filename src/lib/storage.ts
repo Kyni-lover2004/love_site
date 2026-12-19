@@ -4,6 +4,7 @@ import path from "node:path";
 import type { StorageBackend, StoreState } from "./types";
 
 const REDIS_STORE_KEY = "kira_site:store:v2";
+const SUPABASE_ROW_ID = "main";
 
 function getLocalFilePath(): string {
   if (process.env.VERCEL === "1") {
@@ -12,11 +13,38 @@ function getLocalFilePath(): string {
   return path.join(process.cwd(), ".data", "store.json");
 }
 
+function getSupabaseConfig(): { url: string; key: string } | null {
+  const url = (
+    process.env.SUPABASE_URL ||
+    process.env.NEXT_PUBLIC_SUPABASE_URL ||
+    ""
+  )
+    .trim()
+    .replace(/\/+$/, "");
+  const key = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    ""
+  ).trim();
+
+  if (!url || !key) {
+    return null;
+  }
+  return { url, key };
+}
+
 function getRedisClient(): Redis | null {
-  const url =
-    process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL || "";
-  const token =
-    process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN || "";
+  const url = (
+    process.env.UPSTASH_REDIS_REST_URL ||
+    process.env.KV_REST_API_URL ||
+    ""
+  ).trim();
+  const token = (
+    process.env.UPSTASH_REDIS_REST_TOKEN ||
+    process.env.KV_REST_API_TOKEN ||
+    ""
+  ).trim();
 
   if (!url || !token) {
     return null;
@@ -26,6 +54,9 @@ function getRedisClient(): Redis | null {
 }
 
 export function getStorageBackend(): StorageBackend {
+  if (getSupabaseConfig()) {
+    return "supabase";
+  }
   if (getRedisClient()) {
     return "upstash";
   }
@@ -33,6 +64,59 @@ export function getStorageBackend(): StorageBackend {
     return "ephemeral-tmp";
   }
   return "local-file";
+}
+
+async function supabaseRead(): Promise<StoreState | null> {
+  const cfg = getSupabaseConfig();
+  if (!cfg) return null;
+
+  const res = await fetch(
+    `${cfg.url}/rest/v1/kira_store?id=eq.${SUPABASE_ROW_ID}&select=data`,
+    {
+      headers: {
+        apikey: cfg.key,
+        Authorization: `Bearer ${cfg.key}`,
+        Accept: "application/json",
+      },
+      cache: "no-store",
+    }
+  );
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Supabase read failed (${res.status}): ${errText}`);
+  }
+
+  const rows = (await res.json()) as Array<{ data?: Partial<StoreState> }>;
+  if (!rows || rows.length === 0 || !rows[0].data) {
+    return null;
+  }
+  return normalizeStore(rows[0].data);
+}
+
+async function supabaseWrite(state: StoreState): Promise<void> {
+  const cfg = getSupabaseConfig();
+  if (!cfg) return;
+
+  const res = await fetch(`${cfg.url}/rest/v1/kira_store`, {
+    method: "POST",
+    headers: {
+      apikey: cfg.key,
+      Authorization: `Bearer ${cfg.key}`,
+      "Content-Type": "application/json",
+      Prefer: "resolution=merge-duplicates",
+    },
+    body: JSON.stringify({
+      id: SUPABASE_ROW_ID,
+      data: state,
+      updated_at: new Date().toISOString(),
+    }),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Supabase write failed (${res.status}): ${errText}`);
+  }
 }
 
 export function createInitialStore(): StoreState {
@@ -160,6 +244,16 @@ function normalizeStore(raw: Partial<StoreState> | null | undefined): StoreState
 }
 
 export async function readStore(): Promise<StoreState> {
+  if (getSupabaseConfig()) {
+    const existing = await supabaseRead();
+    if (!existing) {
+      const initial = createInitialStore();
+      await supabaseWrite(initial);
+      return initial;
+    }
+    return existing;
+  }
+
   const redis = getRedisClient();
   if (redis) {
     const data = await redis.get<StoreState>(REDIS_STORE_KEY);
@@ -190,13 +284,17 @@ export async function mutateStore<T>(
     const current = await readStore();
     const result = await mutator(current);
 
-    const redis = getRedisClient();
-    if (redis) {
-      await redis.set(REDIS_STORE_KEY, current);
+    if (getSupabaseConfig()) {
+      await supabaseWrite(current);
     } else {
-      const filePath = getLocalFilePath();
-      await mkdir(path.dirname(filePath), { recursive: true });
-      await writeFile(filePath, JSON.stringify(current, null, 2), "utf8");
+      const redis = getRedisClient();
+      if (redis) {
+        await redis.set(REDIS_STORE_KEY, current);
+      } else {
+        const filePath = getLocalFilePath();
+        await mkdir(path.dirname(filePath), { recursive: true });
+        await writeFile(filePath, JSON.stringify(current, null, 2), "utf8");
+      }
     }
 
     return result;
