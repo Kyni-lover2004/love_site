@@ -33,6 +33,8 @@ function getSupabaseConfig(): { url: string; key: string } | null {
   if (!/^https?:\/\//i.test(url)) {
     url = `https://${url}`;
   }
+  // Handle users pasting the Data API URL (e.g. https://xxx.supabase.co/rest/v1)
+  url = url.replace(/\/rest\/v1.*$/i, "").replace(/\/+$/, "");
   return { url, key };
 }
 
