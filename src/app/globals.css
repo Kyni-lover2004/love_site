@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+:root {
+  --desk-surface: #1b151e;
+  --album-black: #130f16;
+  --album-card: #1c1620;
+  --chalk-ink: #f4ecf1;
+  --chalk-muted: #b8a8bc;
+}
+
+body {
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  color: var(--chalk-ink);
+  background-color: #19131c;
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(108, 60, 114, 0.22) 0%, transparent 46%),
+    radial-gradient(circle at 86% 20%, rgba(188, 92, 122, 0.14) 0%, transparent 44%),
+    radial-gradient(circle at 50% 92%, rgba(76, 44, 88, 0.2) 0%, transparent 52%);
+  background-attachment: fixed;
+}
+
+.font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-hand {
+  font-family: var(--font-hand), cursive;
+}
+
+.font-chalk {
+  font-family: var(--font-chalk), var(--font-hand), cursive;
+}
+
+/* Clean matte dark photo-album cardstock with subtle book spine shadow */
+.album-spread {
+  background-color: #130f16;
+  background-image:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.04) 0px,
+      rgba(0, 0, 0, 0.45) 14px,
+      rgba(255, 255, 255, 0.02) 18px,
+      transparent 34px
+    ),
+    radial-gradient(circle at 75% 25%, rgba(255, 255, 255, 0.025), transparent 55%);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow:
+    0 28px 65px -20px rgba(0, 0, 0, 0.8),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.album-panel {
+  background-color: #1b151f;
+  border: 1px solid rgba(235, 214, 232, 0.12);
+  box-shadow: 0 14px 36px -16px rgba(0, 0, 0, 0.65);
+}
+
+.scrap-modal {
+  background-color: #1d1622;
+  border: 1px solid rgba(235, 214, 232, 0.16);
+  box-shadow: 0 30px 70px -18px rgba(0, 0, 0, 0.85);
+}
+
+.polaroid-frame {
+  background-color: #f9f5f0;
+  box-shadow:
+    0 16px 34px -10px rgba(0, 0, 0, 0.72),
+    0 3px 8px rgba(0, 0, 0, 0.35);
+}
+
+/* Irregular organic scissor-cut paper shape for real kiss photos */
+.cutout-paper {
+  clip-path: polygon(
+    11% 24%,
+    22% 13%,
+    38% 10%,
+    52% 14%,
+    67% 9%,
+    83% 14%,
+    93% 28%,
+    96% 46%,
+    93% 65%,
+    86% 80%,
+    72% 89%,
+    54% 92%,
+    36% 90%,
+    19% 85%,
+    8% 70%,
+    5% 50%,
+    7% 35%
+  );
+}
+
+/* Washi tape realistic ragged ends */
+.washi-tape {
+  clip-path: polygon(
+    0% 10%,
+    3% 0%,
+    97% 2%,
+    100% 16%,
+    98% 52%,
+    100% 88%,
+    96% 100%,
+    2% 98%,
+    0% 84%,
+    2% 48%
+  );
+}
+
+.sticky-note {
+  box-shadow:
+    0 14px 28px -12px rgba(0, 0, 0, 0.65),
+    0 2px 6px rgba(0, 0, 0, 0.3);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sticky-note:hover {
+  transform: rotate(0deg) translateY(-4px) !important;
+  box-shadow:
+    0 20px 38px -12px rgba(0, 0, 0, 0.78),
+    0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sticky-note,
+  .sticky-note:hover {
+    transition: none;
+    transform: none !important;
+  }
+}
