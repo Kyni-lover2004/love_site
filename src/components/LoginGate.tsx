@@ -3,10 +3,8 @@
 import { Eye, EyeOff, Heart, Lock } from "lucide-react";
 import { useState } from "react";
 import type { UserId } from "@/lib/types";
-import {
-  CutoutKissSticker,
-  WashiTape,
-} from "./CollageDecor";
+import { WashiTape } from "./CollageDecor";
+import { ThemeToggle } from "./ThemeProvider";
 
 interface LoginGateProps {
   onSuccess: (userId: UserId) => void;
@@ -44,38 +42,30 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
 
   return (
     <div className="flex min-h-screen items-center justify-center px-5 py-10">
-      <div className="album-spread relative w-full max-w-md rounded-2xl p-7 sm:p-10">
-        {/* Cut-out kiss stickers on the album cover */}
-        <CutoutKissSticker
-          variant="rose"
-          className="pointer-events-none absolute -right-5 -top-6 h-24 w-28 rotate-[12deg]"
-        />
-        <CutoutKissSticker
-          variant="plum"
-          className="pointer-events-none absolute -bottom-5 -right-4 h-20 w-24 -rotate-[14deg] opacity-90"
-        />
-
+      <div className="album-spread animate-page-enter relative w-full max-w-md rounded-2xl p-7 sm:p-10">
         <WashiTape
           tone="lavender"
-          className="absolute -top-2.5 left-10 -rotate-3"
+          className="absolute -top-2 left-10 -rotate-3"
         />
 
-        <div className="mt-2">
-          <p className="font-chalk text-sm tracking-wide text-[#D7B9E8]">
+        <div className="flex items-center justify-between gap-2">
+          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]">
             наш закрытый альбом
           </p>
-          <h1 className="font-chalk mt-2 text-4xl leading-tight text-[#FAF3F7]">
-            Егор &amp; Кира
-          </h1>
-          <p className="mt-2.5 text-sm leading-relaxed text-[#BFB0C2]">
-            Признания на каждый день, вклеенные листочки, фото и общие планы на
-            всю жизнь.
-          </p>
+          <ThemeToggle />
         </div>
 
-        <form onSubmit={handleSubmit} className="relative z-10 mt-7 space-y-5">
+        <h1 className="font-jura mt-3 text-4xl font-bold tracking-tight text-[var(--text-primary)]">
+          Егор &amp; Кира
+        </h1>
+        <p className="font-body mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
+          Признания на каждый день, важные листочки, фото и общие планы на всю
+          жизнь.
+        </p>
+
+        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
           <div>
-            <span className="font-chalk mb-2 block text-base text-[#E9D7EE]">
+            <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
               Кто открывает альбом?
             </span>
             <div className="grid grid-cols-2 gap-3">
@@ -85,25 +75,25 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
                   setSelectedUser("kira");
                   setError(null);
                 }}
-                className={`relative rounded-xl border p-3.5 text-left transition ${
+                className={`rounded-xl border p-3.5 text-left transition ${
                   selectedUser === "kira"
-                    ? "border-[#E385A1] bg-[#3A2230] shadow-sm"
-                    : "border-white/12 bg-white/5 hover:border-white/25"
+                    ? "border-[var(--rose-accent)] bg-[var(--rose-soft)] shadow-sm"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-btn-ghost)] hover:border-[var(--border-strong)]"
                 }`}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[#FAF3F7]">
+                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-full ${
                       selectedUser === "kira"
-                        ? "bg-[#D84D74] text-white"
-                        : "bg-white/10 text-[#E9A6BA]"
+                        ? "bg-[var(--rose-accent)] text-white"
+                        : "bg-[var(--rose-soft)] text-[var(--rose-text)]"
                     }`}
                   >
                     <Heart className="h-3.5 w-3.5" />
                   </span>
                   Кира
                 </span>
-                <span className="mt-1 block text-xs text-[#BFB0C2]">
+                <span className="font-body mt-1 block text-xs text-[var(--text-secondary)]">
                   Моя половинка
                 </span>
               </button>
@@ -114,25 +104,25 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
                   setSelectedUser("egor");
                   setError(null);
                 }}
-                className={`relative rounded-xl border p-3.5 text-left transition ${
+                className={`rounded-xl border p-3.5 text-left transition ${
                   selectedUser === "egor"
-                    ? "border-[#B98AD9] bg-[#2D1F38] shadow-sm"
-                    : "border-white/12 bg-white/5 hover:border-white/25"
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-sm"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-btn-ghost)] hover:border-[var(--border-strong)]"
                 }`}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[#FAF3F7]">
+                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
                   <span
                     className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
                       selectedUser === "egor"
-                        ? "bg-[#7F4A93] text-white"
-                        : "bg-white/10 text-[#D4B8E8]"
+                        ? "bg-[var(--accent)] text-white"
+                        : "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                     }`}
                   >
                     Е
                   </span>
                   Егор
                 </span>
-                <span className="mt-1 block text-xs text-[#BFB0C2]">
+                <span className="font-body mt-1 block text-xs text-[var(--text-secondary)]">
                   Твой Егор
                 </span>
               </button>
@@ -142,12 +132,12 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
           <div>
             <label
               htmlFor="login-password"
-              className="font-chalk mb-1.5 block text-base text-[#E9D7EE]"
+              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
             >
               Пароль
             </label>
             <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#9F8FA3]" />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 id="login-password"
                 type={showPassword ? "text" : "password"}
@@ -155,13 +145,13 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder={`Пароль для ${selectedUser === "kira" ? "Киры" : "Егора"}`}
                 autoComplete="current-password"
-                className="w-full rounded-xl border border-white/15 bg-[#120E14] py-2.5 pl-10 pr-11 text-sm text-[#FAF3F7] outline-none transition placeholder:text-[#7D6E82] focus:border-[#D84D74]"
+                className="theme-input w-full rounded-xl py-2.5 pl-10 pr-11 text-sm outline-none transition"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#9F8FA3] hover:text-white"
+                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" />
@@ -173,7 +163,7 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
           </div>
 
           {error && (
-            <p className="rounded-xl border border-[#D84D74]/40 bg-[#D84D74]/15 px-3.5 py-2.5 text-xs text-[#F7B8C9]">
+            <p className="rounded-xl border border-[var(--rose-accent)]/40 bg-[var(--rose-soft)] px-3.5 py-2.5 text-xs text-[var(--rose-text)]">
               {error}
             </p>
           )}
@@ -181,11 +171,13 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
           <button
             type="submit"
             disabled={loading}
-            className={`w-full rounded-xl py-3 text-sm font-medium text-white shadow-sm transition disabled:opacity-60 ${
-              selectedUser === "kira"
-                ? "bg-[#C84E73] hover:bg-[#B23F63]"
-                : "bg-[#6E3E82] hover:bg-[#5B316C]"
-            }`}
+            className="w-full rounded-xl py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 disabled:opacity-60"
+            style={{
+              backgroundColor:
+                selectedUser === "kira"
+                  ? "var(--rose-accent)"
+                  : "var(--accent)",
+            }}
           >
             {loading
               ? "Открываем альбом..."

@@ -1,8 +1,9 @@
 "use client";
 
-import { BellRing, Check, Cloud, HardDrive, KeyRound, X } from "lucide-react";
+import { BellRing, Check, Cloud, HardDrive, KeyRound, Palette, X } from "lucide-react";
 import { useState } from "react";
 import type { StorageBackend, UserId } from "@/lib/types";
+import { ThemeToggle, useTheme } from "./ThemeProvider";
 
 interface SettingsModalProps {
   open: boolean;
@@ -23,6 +24,7 @@ export function SettingsModal({
   isDefaultPassword,
   onPasswordChanged,
 }: SettingsModalProps) {
+  const { theme } = useTheme();
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [saving, setSaving] = useState(false);
@@ -59,16 +61,16 @@ export function SettingsModal({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6 backdrop-blur-[2px]">
-      <div className="scrap-modal w-full max-w-lg rounded-2xl p-6 sm:p-7">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 py-6 backdrop-blur-[2px]">
+      <div className="scrap-modal animate-envelope-reveal w-full max-w-lg rounded-2xl p-6 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="font-chalk text-2xl text-[#FAF3F7]">
+            <h2 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
               Настройки альбома
             </h2>
-            <p className="mt-1 text-sm text-[#BFB0C2]">
+            <p className="font-body mt-1 text-sm text-[var(--text-secondary)]">
               Вход выполнен:{" "}
-              <span className="font-medium text-white">
+              <span className="font-semibold text-[var(--text-primary)]">
                 {userId === "egor" ? "Егор" : "Кира"}
               </span>
             </p>
@@ -77,23 +79,36 @@ export function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label="Закрыть настройки"
-            className="rounded-full p-1.5 text-[#BFB0C2] hover:bg-white/10 hover:text-white"
+            className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-btn-ghost)] hover:text-[var(--text-primary)]"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-5 space-y-2.5 rounded-xl border border-white/12 bg-black/25 p-4 text-xs">
+        <div className="inset-box mt-5 space-y-3 rounded-xl p-4 text-xs">
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 font-medium text-[#EFE4EC]">
+            <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+              <Palette className="h-4 w-4 text-[var(--accent-text)]" />
+              Тема оформления
+            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[var(--text-secondary)]">
+                {theme === "dark" ? "Фиолетовая (тёмная)" : "Розовая (светлая)"}
+              </span>
+              <ThemeToggle compact />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2">
+            <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
               {storageBackend === "supabase" || storageBackend === "upstash" ? (
-                <Cloud className="h-4 w-4 text-[#C69BE0]" />
+                <Cloud className="h-4 w-4 text-[var(--accent-text)]" />
               ) : (
-                <HardDrive className="h-4 w-4 text-[#E3B482]" />
+                <HardDrive className="h-4 w-4 text-amber-400" />
               )}
               Синхронизация базы
             </span>
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-medium text-[#EAD9EE]">
+            <span className="rounded-full bg-[var(--bg-btn-ghost)] px-2.5 py-0.5 font-medium text-[var(--text-secondary)]">
               {storageBackend === "supabase"
                 ? "Supabase (облако)"
                 : storageBackend === "upstash"
@@ -105,11 +120,11 @@ export function SettingsModal({
           </div>
 
           <div className="flex items-center justify-between gap-2">
-            <span className="flex items-center gap-2 font-medium text-[#EFE4EC]">
-              <BellRing className="h-4 w-4 text-[#E98CA6]" />
+            <span className="flex items-center gap-2 font-medium text-[var(--text-primary)]">
+              <BellRing className="h-4 w-4 text-[var(--rose-text)]" />
               Уведомления
             </span>
-            <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-medium text-[#EAD9EE]">
+            <span className="rounded-full bg-[var(--bg-btn-ghost)] px-2.5 py-0.5 font-medium text-[var(--text-secondary)]">
               {telegramConfigured
                 ? "На сайте + Telegram"
                 : "Колокольчик на сайте"}
@@ -118,15 +133,15 @@ export function SettingsModal({
         </div>
 
         {isDefaultPassword && (
-          <div className="mt-4 rounded-xl border border-[#D84D74]/40 bg-[#D84D74]/15 p-3.5 text-xs leading-relaxed text-[#F7C7D4]">
+          <div className="mt-4 rounded-xl border border-[var(--rose-accent)]/40 bg-[var(--rose-soft)] p-3.5 text-xs leading-relaxed text-[var(--rose-text)]">
             Сейчас стоит стартовый пароль. Задай свой личный пароль ниже, чтобы
             никто чужой не зашёл.
           </div>
         )}
 
         <form onSubmit={handleChangePassword} className="mt-5 space-y-3.5">
-          <div className="flex items-center gap-2 text-sm font-medium text-[#FAF3F7]">
-            <KeyRound className="h-4 w-4 text-[#C69BE0]" />
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+            <KeyRound className="h-4 w-4 text-[var(--accent-text)]" />
             Сменить пароль для {userId === "egor" ? "Егора" : "Киры"}
           </div>
 
@@ -136,7 +151,7 @@ export function SettingsModal({
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Текущий пароль"
             required
-            className="w-full rounded-xl border border-white/15 bg-[#120E14] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-[#7D6E82] focus:border-[#C69BE0]"
+            className="theme-input w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
           />
 
           <input
@@ -146,17 +161,17 @@ export function SettingsModal({
             placeholder="Новый пароль (от 4 символов)"
             required
             minLength={4}
-            className="w-full rounded-xl border border-white/15 bg-[#120E14] px-3.5 py-2.5 text-sm text-white outline-none placeholder:text-[#7D6E82] focus:border-[#C69BE0]"
+            className="theme-input w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
           />
 
           {error && (
-            <p className="rounded-xl border border-[#D84D74]/40 bg-[#D84D74]/15 px-3 py-2 text-xs text-[#F7B8C9]">
+            <p className="rounded-xl border border-[var(--rose-accent)]/40 bg-[var(--rose-soft)] px-3 py-2 text-xs text-[var(--rose-text)]">
               {error}
             </p>
           )}
 
           {savedOk && (
-            <p className="flex items-center gap-1.5 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-200">
+            <p className="flex items-center gap-1.5 rounded-xl border border-emerald-500/35 bg-emerald-500/15 px-3 py-2 text-xs text-emerald-500">
               <Check className="h-4 w-4" />
               Новый пароль сохранён.
             </p>
@@ -166,14 +181,14 @@ export function SettingsModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-white/15 px-4 py-2 text-sm font-medium text-[#D8CADC] hover:bg-white/10"
+              className="theme-btn rounded-xl px-4 py-2 text-sm font-medium"
             >
               Закрыть
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="rounded-xl bg-[#6E3E82] px-4 py-2 text-sm font-medium text-white hover:bg-[#5B316C] disabled:opacity-60"
+              className="rounded-xl bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {saving ? "Сохраняем..." : "Обновить пароль"}
             </button>

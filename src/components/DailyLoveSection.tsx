@@ -13,7 +13,6 @@ import {
   Search,
   Send,
   Sparkles,
-  Trash2,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -24,10 +23,7 @@ import type {
   DailySettings,
   UserId,
 } from "@/lib/types";
-import {
-  CutoutKissSticker,
-  WashiTape,
-} from "./CollageDecor";
+import { WashiTape } from "./CollageDecor";
 
 interface DailyLoveSectionProps {
   userId: UserId;
@@ -77,11 +73,12 @@ export function DailyLoveSection({
   // Kira compose state
   const [kiraDraft, setKiraDraft] = useState("");
 
-  // Photo upload modal/input
+  // Photo upload
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [photoCaption, setPhotoCaption] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
+  const [heartAnimating, setHeartAnimating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [archiveOpen, setArchiveOpen] = useState(false);
@@ -146,18 +143,18 @@ export function DailyLoveSection({
     if (res.ok) {
       const data = (await res.json()) as { todayEntry: DailyEntry };
       setTodayEntry(data.todayEntry);
+      onActivityChange?.();
     }
   }
 
-  async function handleReaction(
-    action: "toggle_heart" | "toggle_kiss",
-    targetAuthor: "egor" | "kira"
-  ) {
+  async function handleToggleHeart(targetAuthor: "egor" | "kira") {
+    setHeartAnimating(true);
+    setTimeout(() => setHeartAnimating(false), 400);
     const res = await fetch("/api/daily", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        action,
+        action: "toggle_heart",
         date: todayKey,
         targetAuthor,
       }),
@@ -187,7 +184,7 @@ export function DailyLoveSection({
         setTodayEntry(data.todayEntry);
         setSelectedPresetIdx(indexToSave);
         setPickerOpen(false);
-        showSavedToast("Признание вклеено на сегодняшнюю страницу.");
+        showSavedToast("Признание поставлено на сегодня для Киры.");
         onActivityChange?.();
       }
     } finally {
@@ -239,7 +236,7 @@ export function DailyLoveSection({
       if (res.ok) {
         const data = (await res.json()) as { todayEntry: DailyEntry };
         setTodayEntry(data.todayEntry);
-        showSavedToast("Записка вклеена для Егора 💜");
+        showSavedToast("Записка отправлена Егору.");
         onActivityChange?.();
       }
     } finally {
@@ -324,8 +321,8 @@ export function DailyLoveSection({
   if (loading) {
     return (
       <div className="album-spread mx-auto max-w-4xl animate-pulse rounded-2xl p-8 sm:p-10">
-        <div className="h-6 w-44 rounded bg-white/10" />
-        <div className="mt-6 h-48 rounded-2xl bg-white/5" />
+        <div className="h-6 w-44 rounded bg-[var(--bg-btn-ghost)]" />
+        <div className="mt-6 h-48 rounded-2xl bg-[var(--bg-btn-ghost)]" />
       </div>
     );
   }
@@ -337,23 +334,13 @@ export function DailyLoveSection({
 
   return (
     <div className="mx-auto max-w-4xl space-y-8">
-      {/* 1. ГЛАВНЫЙ РАЗВОРОТ АЛЬБОМА */}
+      {/* 1. Главная страница сегодняшнего дня */}
       <section className="album-spread relative rounded-2xl px-6 py-8 sm:px-11 sm:py-10">
-        {/* Реальные вырезанные поцелуйчики */}
-        <CutoutKissSticker
-          variant="rose"
-          className="pointer-events-none absolute -bottom-6 right-8 z-20 hidden h-24 w-28 -rotate-[12deg] sm:block"
-        />
-        <CutoutKissSticker
-          variant="plum"
-          className="pointer-events-none absolute -top-6 right-24 z-20 hidden h-20 w-24 rotate-[14deg] sm:block"
-        />
-
         {/* Верхняя строчка страницы */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
           <div className="flex items-center gap-2.5">
-            <Heart className="h-4 w-4 fill-[#D84D74] text-[#D84D74]" />
-            <span className="font-chalk text-lg text-[#EBDCE6] sm:text-xl">
+            <Heart className="h-4 w-4 fill-[var(--rose-accent)] text-[var(--rose-accent)]" />
+            <span className="font-jura text-lg font-semibold capitalize text-[var(--text-primary)] sm:text-xl">
               {formatRussianDate(todayKey)}
             </span>
           </div>
@@ -363,15 +350,15 @@ export function DailyLoveSection({
               <span
                 className={`rounded-full px-3 py-1 text-xs font-medium ${
                   egorMsg.openedAt
-                    ? "bg-[#D84D74]/25 text-[#F6BFD0]"
-                    : "bg-[#6E3E82]/35 text-[#DEC3EC]"
+                    ? "bg-[var(--rose-soft)] text-[var(--rose-text)]"
+                    : "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                 }`}
               >
                 {egorMsg.openedAt ? "Кира прочитала" : "Ждёт Киру"}
               </span>
             )}
             {egorMsg && (
-              <span className="rounded-full border border-white/15 bg-white/5 px-3 py-1 text-xs text-[#CBBCC9]">
+              <span className="theme-btn rounded-full px-3 py-1 text-xs text-[var(--text-secondary)]">
                 {egorMsg.source === "manual"
                   ? "Написано Егором"
                   : typeof egorMsg.presetIndex === "number"
@@ -383,120 +370,95 @@ export function DailyLoveSection({
         </div>
 
         <div className="mt-7 grid items-center gap-9 md:grid-cols-12">
-          {/* Левая колонка: Белый почерк / запечатанный листочек */}
+          {/* Левая колонка */}
           <div className="md:col-span-7">
             {!egorMsg ? (
               <div className="py-8">
-                <p className="font-chalk text-2xl text-[#FAF3F7]">
+                <p className="font-jura text-2xl font-semibold text-[var(--text-primary)]">
                   На сегодня страница ещё пустая
                 </p>
-                <p className="mt-2 text-sm text-[#BFB0C2]">
+                <p className="font-body mt-2 text-sm text-[var(--text-secondary)]">
                   {userId === "egor"
                     ? "Выбери признание из 100 ниже или напиши от себя."
                     : "Егор скоро оставит здесь сегодняшнее признание для тебя."}
                 </p>
               </div>
             ) : isSealedForKira ? (
-              <div className="relative my-3 rounded-xl border border-[#E5CAD7]/40 bg-[#F8E2EA] p-6 text-center text-[#251B28] shadow-xl sm:p-8">
+              <div className="animate-envelope-reveal relative my-3 rounded-2xl border border-[#E5CAD7]/60 bg-[#F8E2EA] p-6 text-center text-[#2E1923] shadow-lg sm:p-8">
                 <WashiTape
                   tone="lavender"
                   className="absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-2"
                 />
-                <div className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#6E3E82] text-white shadow-md">
+                <div className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#C8527A] text-white shadow-md">
                   <MailOpen className="h-6 w-6" />
                 </div>
-                <h2 className="font-chalk mt-4 text-2xl text-[#251B28]">
+                <h2 className="font-jura mt-4 text-2xl font-bold text-[#2E1923]">
                   Кира, для тебя есть записка на сегодня
                 </h2>
-                <p className="mt-1.5 text-sm text-[#5C4454]">
+                <p className="font-body mt-1.5 text-sm text-[#6E4A5C]">
                   Открой, чтобы прочитать сегодняшние слова от Егора.
                 </p>
                 <button
                   type="button"
                   onClick={() => handleMarkOpened("egor")}
-                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#C84E73] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#B23F63]"
+                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#C8527A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#B13F66]"
                 >
                   <Heart className="h-4 w-4" />
-                  Развернуть записку
+                  Открыть записку
                 </button>
               </div>
             ) : (
-              <div className="relative">
-                <p className="font-chalk text-sm tracking-wide text-[#E9A6BA]">
-                  для моей Киры —
+              <div className="animate-envelope-reveal relative">
+                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--rose-text)]">
+                  Для моей Киры
                 </p>
 
-                <blockquote className="font-chalk mt-3 text-2xl leading-[1.55] text-[#FAF3F7] sm:text-[28px]">
-                  {egorMsg.text}
+                <blockquote className="font-jura mt-3 text-2xl leading-[1.48] font-medium text-[var(--text-primary)] sm:text-[28px]">
+                  «{egorMsg.text}»
                 </blockquote>
 
-                {/* Если Кира (или Егор) оставила поцелуйчик — появляется вырезка прямо возле текста! */}
-                {egorMsg.kissed && (
-                  <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#D84D74]/20 px-3 py-1 text-xs text-[#F7C7D5]">
-                    <CutoutKissSticker
-                      variant="rose"
-                      className="h-8 w-10 -rotate-6"
-                    />
-                    Кира оставила поцелуйчик на этой странице
-                  </div>
-                )}
-
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-5">
-                  <span className="font-hand text-2xl text-[#D8B8EE]">
-                    твой Егор
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
+                  <span className="font-jura text-xl font-semibold text-[var(--accent-text)]">
+                    Твой Егор
                   </span>
 
                   {userId === "kira" ? (
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleReaction("toggle_kiss", "egor")}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
-                          egorMsg.kissed
-                            ? "border-[#E9A6BA] bg-[#F8E2EA] text-[#8E2B4B]"
-                            : "border-white/15 bg-white/5 text-[#F2DCE4] hover:border-[#E9A6BA]/60"
-                        }`}
-                      >
-                        💋 {egorMsg.kissed ? "Поцелуйчик приклеен" : "Приклеить поцелуйчик"}
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => handleReaction("toggle_heart", "egor")}
-                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-medium transition ${
+                    <button
+                      type="button"
+                      onClick={() => handleToggleHeart("egor")}
+                      className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
+                        egorMsg.heart
+                          ? "border-[var(--rose-accent)] bg-[var(--rose-soft)] text-[var(--rose-text)]"
+                          : "theme-btn"
+                      } ${heartAnimating ? "animate-heart-pop" : ""}`}
+                    >
+                      <Heart
+                        className={`h-4 w-4 transition ${
                           egorMsg.heart
-                            ? "border-[#CBB3E2] bg-[#EADFF5] text-[#4C295E]"
-                            : "border-white/15 bg-white/5 text-[#E5D8E9] hover:border-[#CBB3E2]/60"
+                            ? "fill-[var(--rose-accent)] text-[var(--rose-accent)]"
+                            : ""
                         }`}
-                      >
-                        <Heart
-                          className={`h-3.5 w-3.5 ${
-                            egorMsg.heart ? "fill-[#6E3E82] text-[#6E3E82]" : ""
-                          }`}
-                        />
-                        {egorMsg.heart ? "Люблю тебя" : "Сердечко"}
-                      </button>
-                    </div>
+                      />
+                      {egorMsg.heart ? "И я тебя люблю" : "Отправить сердечко"}
+                    </button>
                   ) : (
-                    <div className="flex flex-wrap items-center gap-2">
-                      {egorMsg.heart && (
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#6E3E82]/35 px-3 py-1 text-xs text-[#EBD6F7]">
-                          <Heart className="h-3.5 w-3.5 fill-[#E98CA6] text-[#E98CA6]" />
-                          Кира поставила сердечко
-                        </span>
-                      )}
-                    </div>
+                    egorMsg.heart && (
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--rose-soft)] px-3.5 py-1.5 text-xs font-medium text-[var(--rose-text)]">
+                        <Heart className="h-3.5 w-3.5 fill-[var(--rose-accent)] text-[var(--rose-accent)]" />
+                        Кира отправила сердечко
+                      </span>
+                    )
                   )}
                 </div>
               </div>
             )}
           </div>
 
-          {/* Правая колонка: Полароиды со скотчем (как в референсе) */}
+          {/* Правая колонка: Полароиды со скотчем */}
           <div className="md:col-span-5">
             <div className="relative mx-auto max-w-[270px]">
               {coverPolaroids.length === 0 ? (
-                <div className="polaroid-frame relative rotate-[2.2deg] rounded-xs p-3 pb-7">
+                <div className="polaroid-frame relative rotate-[2deg] rounded-xs p-3 pb-7 transition duration-300 hover:rotate-0">
                   <WashiTape
                     tone="pink"
                     className="absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-3"
@@ -509,7 +471,7 @@ export function DailyLoveSection({
                       className="h-full w-full object-cover"
                     />
                   </div>
-                  <p className="font-hand mt-2.5 text-center text-lg text-[#36263A]">
+                  <p className="font-jura mt-2.5 text-center text-base font-semibold text-[#36263A]">
                     рядом с тобой
                   </p>
                 </div>
@@ -519,7 +481,7 @@ export function DailyLoveSection({
                     <div
                       key={photo.id}
                       style={{ transform: `rotate(${photo.tilt}deg)` }}
-                      className="polaroid-frame group relative rounded-sm p-2.5 pb-6 transition hover:rotate-0"
+                      className="polaroid-frame group relative rounded-xs p-2.5 pb-6 transition duration-300 hover:rotate-0"
                     >
                       <WashiTape
                         tone={idx % 2 === 0 ? "pink" : "lavender"}
@@ -542,7 +504,7 @@ export function DailyLoveSection({
                           className="h-full w-full object-cover"
                         />
                       </div>
-                      <p className="font-hand mt-2 text-center text-lg leading-tight text-[#36263A]">
+                      <p className="font-jura mt-2 text-center text-sm font-semibold text-[#36263A]">
                         {photo.caption ||
                           (photo.author === "egor" ? "от Егора" : "от Киры")}
                       </p>
@@ -551,7 +513,7 @@ export function DailyLoveSection({
                 </div>
               )}
 
-              {/* Кнопка вклеить своё фото */}
+              {/* Загрузить своё фото */}
               <div className="mt-5 space-y-2 text-center">
                 <input
                   ref={fileInputRef}
@@ -565,15 +527,15 @@ export function DailyLoveSection({
                   value={photoCaption}
                   onChange={(e) => setPhotoCaption(e.target.value)}
                   placeholder="Подпись к фото (необяз.)"
-                  className="w-full rounded-lg border border-white/12 bg-black/30 px-2.5 py-1.5 text-center text-xs text-[#FAF3F7] outline-none placeholder:text-[#8E7D93] focus:border-[#E9A6BA]"
+                  className="theme-input w-full rounded-lg px-2.5 py-1.5 text-center text-xs outline-none"
                 />
                 <button
                   type="button"
                   disabled={uploadingPhoto}
                   onClick={() => fileInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/8 px-3.5 py-2 text-xs font-medium text-[#EFE3EA] transition hover:bg-white/14 disabled:opacity-50"
+                  className="theme-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition disabled:opacity-50"
                 >
-                  <Camera className="h-3.5 w-3.5 text-[#E9A6BA]" />
+                  <Camera className="h-3.5 w-3.5 text-[var(--rose-accent)]" />
                   {uploadingPhoto ? "Вклеиваем..." : "Вклеить ваше фото"}
                 </button>
               </div>
@@ -582,80 +544,76 @@ export function DailyLoveSection({
         </div>
       </section>
 
-      {/* 2. Вклеенная розовая записка от Киры (видна Егору) */}
+      {/* 2. Ответная записка от Киры (видна Егору) */}
       {userId === "egor" && kiraMsg && (
-        <section className="relative mx-auto max-w-2xl -rotate-[0.6deg] rounded-xl border border-[#E4C2CE] bg-[#F8E2EA] p-6 text-[#251B28] shadow-xl">
+        <section className="animate-envelope-reveal relative mx-auto max-w-2xl -rotate-[0.5deg] rounded-2xl border border-[#E4C2CE] bg-[#F8E2EA] p-6 text-[#2E1923] shadow-lg transition hover:rotate-0">
           <WashiTape
             tone="cream"
             className="absolute -top-2.5 left-10 -rotate-3"
           />
-          <CutoutKissSticker
-            variant="rose"
-            className="pointer-events-none absolute -right-4 -top-5 h-16 w-20 rotate-[14deg]"
-          />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#8C3B57]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-[#9E3559]">
               Ответная записка от Киры
             </span>
             <button
               type="button"
-              onClick={() => handleReaction("toggle_heart", "kira")}
+              onClick={() => handleToggleHeart("kira")}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
                 kiraMsg.heart
-                  ? "border-[#6E3E82] bg-[#EADFF5] text-[#4C295E]"
-                  : "border-[#D7B2C0] bg-white/70 text-[#5C3A48] hover:bg-white"
+                  ? "border-[#794596] bg-[#EADFF5] text-[#4C295E]"
+                  : "border-[#D7B2C0] bg-white/75 text-[#5C3A48] hover:bg-white"
               }`}
             >
               <Heart
                 className={`h-3.5 w-3.5 ${
-                  kiraMsg.heart ? "fill-[#6E3E82] text-[#6E3E82]" : ""
+                  kiraMsg.heart ? "fill-[#794596] text-[#794596]" : ""
                 }`}
               />
               {kiraMsg.heart ? "Сердечко отправлено" : "Поставить сердечко"}
             </button>
           </div>
-          <p className="font-chalk mt-3 text-2xl leading-relaxed text-[#251B28]">
+          <p className="font-jura mt-3 text-2xl leading-relaxed font-medium text-[#2E1923]">
             {kiraMsg.text}
           </p>
-          <span className="font-hand mt-2 block text-xl text-[#8C3B57]">
+          <span className="font-jura mt-2 block text-base font-semibold text-[#9E3559]">
             Твоя Кира
           </span>
         </section>
       )}
 
-      {/* 3. Блок управления: у Егора — 100 признаний или своё; у Киры — своя записка + шаблоны */}
+      {/* 3. Блок автора */}
       {userId === "egor" ? (
         <section className="album-panel rounded-2xl p-6 sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 className="font-chalk text-2xl text-[#FAF3F7]">
-                Что показать Кире на развороте
+              <h2 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
+                Что показать Кире сегодня
               </h2>
-              <p className="mt-0.5 text-xs text-[#BFB0C2]">
+              <p className="font-body mt-0.5 text-xs text-[var(--text-secondary)]">
                 Выбери признание из 100 заготовленных заранее или напиши своё.
               </p>
             </div>
 
-            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-white/12 bg-black/25 px-3 py-2 text-xs text-[#DFD0E3]">
+            <label className="inset-box flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs text-[var(--text-secondary)]">
               <input
                 type="checkbox"
                 checked={dailySettings.autoFrom100ForKira}
                 onChange={handleToggleAutoDaily}
-                className="h-4 w-4 accent-[#D84D74]"
+                className="h-4 w-4 accent-[var(--accent)]"
               />
               Автоподбор на новый день
             </label>
           </div>
 
-          <div className="mt-5 inline-flex rounded-xl border border-white/12 bg-black/30 p-1">
+          <div className="inset-box mt-5 inline-flex rounded-xl p-1">
             <button
               type="button"
               onClick={() => setEgorTab("preset")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                 egorTab === "preset"
-                  ? "bg-[#6E3E82] text-white"
-                  : "text-[#CBBCC9] hover:text-white"
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" />
@@ -664,10 +622,10 @@ export function DailyLoveSection({
             <button
               type="button"
               onClick={() => setEgorTab("manual")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
                 egorTab === "manual"
-                  ? "bg-[#6E3E82] text-white"
-                  : "text-[#CBBCC9] hover:text-white"
+                  ? "bg-[var(--accent)] text-white"
+                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               }`}
             >
               <PenLine className="h-3.5 w-3.5" />
@@ -677,20 +635,20 @@ export function DailyLoveSection({
 
           {egorTab === "preset" ? (
             <div className="mt-5 space-y-4">
-              <div className="rounded-xl border border-white/12 bg-black/30 p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-2 text-xs text-[#CBBCC9]">
-                  <span className="font-medium text-[#D8B8EE]">
+              <div className="inset-box rounded-xl p-4 sm:p-5">
+                <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                  <span className="font-semibold text-[var(--accent-text)]">
                     Признание №{selectedPresetIdx + 1} из {confessions.length}
                   </span>
                   <button
                     type="button"
                     onClick={() => setPickerOpen(true)}
-                    className="font-medium text-[#E9A6BA] underline-offset-2 hover:underline"
+                    className="font-semibold text-[var(--rose-text)] underline-offset-2 hover:underline"
                   >
                     Открыть весь список (100)
                   </button>
                 </div>
-                <p className="font-chalk mt-2.5 text-lg leading-relaxed text-[#FAF3F7]">
+                <p className="font-jura mt-2.5 text-lg leading-relaxed font-medium text-[var(--text-primary)]">
                   {confessions[selectedPresetIdx] ?? ""}
                 </p>
               </div>
@@ -699,9 +657,9 @@ export function DailyLoveSection({
                 <button
                   type="button"
                   onClick={pickRandomConfession}
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-[#EAD9EE] transition hover:bg-white/10"
+                  className="theme-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition"
                 >
-                  <Dices className="h-4 w-4 text-[#E9A6BA]" />
+                  <Dices className="h-4 w-4 text-[var(--rose-accent)]" />
                   Другое из 100
                 </button>
 
@@ -709,10 +667,10 @@ export function DailyLoveSection({
                   type="button"
                   disabled={saving}
                   onClick={() => handleSaveEgorPreset(selectedPresetIdx)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#C84E73] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#B23F63] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--rose-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--rose-hover)] disabled:opacity-60"
                 >
                   <Sparkles className="h-4 w-4" />
-                  {saving ? "Вклеиваем..." : "Показать это Кире сегодня"}
+                  {saving ? "Сохраняем..." : "Показать это Кире сегодня"}
                 </button>
               </div>
             </div>
@@ -722,14 +680,14 @@ export function DailyLoveSection({
                 rows={4}
                 value={egorDraft}
                 onChange={(e) => setEgorDraft(e.target.value)}
-                placeholder="Напиши Кире своими словами прямо в альбом..."
-                className="w-full rounded-xl border border-white/15 bg-[#120E14] p-4 text-sm leading-relaxed text-[#FAF3F7] outline-none placeholder:text-[#7D6E82] focus:border-[#D84D74]"
+                placeholder="Напиши Кире своими словами..."
+                className="theme-input font-body w-full rounded-xl p-4 text-sm leading-relaxed outline-none"
               />
               <div className="flex justify-end">
                 <button
                   type="submit"
                   disabled={saving || !egorDraft.trim()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#C84E73] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#B23F63] disabled:opacity-60"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--rose-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--rose-hover)] disabled:opacity-60"
                 >
                   <Send className="h-4 w-4" />
                   {saving ? "Сохраняем..." : "Поставить на сегодня"}
@@ -739,7 +697,7 @@ export function DailyLoveSection({
           )}
 
           {feedback && (
-            <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-300">
+            <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-500">
               <Check className="h-4 w-4" />
               {feedback}
             </p>
@@ -748,10 +706,10 @@ export function DailyLoveSection({
       ) : (
         <section className="album-panel rounded-2xl p-6 sm:p-7">
           <div>
-            <h2 className="font-chalk text-2xl text-[#FAF3F7]">
-              Вклеить записку для Егора
+            <h2 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
+              Написать Егору в ответ
             </h2>
-            <p className="mt-0.5 text-xs text-[#BFB0C2]">
+            <p className="font-body mt-0.5 text-xs text-[var(--text-secondary)]">
               Напиши от себя пару слов или выбери быстрый шаблон и подправь под
               себя.
             </p>
@@ -764,7 +722,7 @@ export function DailyLoveSection({
                   key={idx}
                   type="button"
                   onClick={() => setKiraDraft(tpl)}
-                  className="rounded-full border border-[#E9A6BA]/35 bg-[#D84D74]/15 px-3 py-1.5 text-left text-xs text-[#F5CED9] transition hover:bg-[#D84D74]/25"
+                  className="rounded-full border border-[var(--rose-accent)]/35 bg-[var(--rose-soft)] px-3 py-1.5 text-left text-xs text-[var(--rose-text)] transition hover:opacity-85"
                 >
                   {tpl.length > 44 ? `${tpl.slice(0, 44)}…` : tpl}
                 </button>
@@ -778,12 +736,12 @@ export function DailyLoveSection({
               value={kiraDraft}
               onChange={(e) => setKiraDraft(e.target.value)}
               placeholder="Напиши что-нибудь тёплое для Егора..."
-              className="w-full rounded-xl border border-white/15 bg-[#120E14] p-4 text-sm leading-relaxed text-[#FAF3F7] outline-none placeholder:text-[#7D6E82] focus:border-[#E9A6BA]"
+              className="theme-input font-body w-full rounded-xl p-4 text-sm leading-relaxed outline-none"
             />
             <div className="flex flex-wrap items-center justify-between gap-3">
               {kiraMsg?.heart ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#D8B8EE]">
-                  <Heart className="h-3.5 w-3.5 fill-[#E98CA6] text-[#E98CA6]" />
+                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
+                  <Heart className="h-3.5 w-3.5 fill-[var(--rose-accent)] text-[var(--rose-accent)]" />
                   Егор уже прочитал и поставил сердечко
                 </span>
               ) : (
@@ -792,15 +750,15 @@ export function DailyLoveSection({
               <button
                 type="submit"
                 disabled={saving || !kiraDraft.trim()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#C84E73] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#B23F63] disabled:opacity-60"
+                className="inline-flex items-center gap-2 rounded-xl bg-[var(--rose-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--rose-hover)] disabled:opacity-60"
               >
                 <Send className="h-4 w-4" />
-                {saving ? "Отправляем..." : "Вклеить для Егора"}
+                {saving ? "Отправляем..." : "Отправить Егору"}
               </button>
             </div>
 
             {feedback && (
-              <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-300">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-500">
                 <Check className="h-4 w-4" />
                 {feedback}
               </p>
@@ -809,7 +767,7 @@ export function DailyLoveSection({
         </section>
       )}
 
-      {/* 4. Архив прошлых страниц */}
+      {/* 4. Архив прошлых дней */}
       {pastEntries.length > 0 && (
         <section className="album-panel rounded-2xl px-6 py-4">
           <button
@@ -818,46 +776,43 @@ export function DailyLoveSection({
             className="flex w-full items-center justify-between text-left"
           >
             <div>
-              <h3 className="font-chalk text-xl text-[#FAF3F7]">
-                Прошлые страницы альбома
+              <h3 className="font-jura text-xl font-bold text-[var(--text-primary)]">
+                Архив прошлых дней
               </h3>
-              <p className="text-xs text-[#BFB0C2]">
+              <p className="font-body text-xs text-[var(--text-secondary)]">
                 Сохранённых дней: {pastEntries.length}
               </p>
             </div>
             {archiveOpen ? (
-              <ChevronUp className="h-5 w-5 text-[#BFB0C2]" />
+              <ChevronUp className="h-5 w-5 text-[var(--text-secondary)]" />
             ) : (
-              <ChevronDown className="h-5 w-5 text-[#BFB0C2]" />
+              <ChevronDown className="h-5 w-5 text-[var(--text-secondary)]" />
             )}
           </button>
 
           {archiveOpen && (
-            <div className="mt-4 space-y-3 border-t border-white/10 pt-4">
+            <div className="mt-4 space-y-3 border-t border-[var(--border-subtle)] pt-4">
               {pastEntries.map((item) => (
-                <div
-                  key={item.date}
-                  className="rounded-xl border border-white/10 bg-black/25 p-4"
-                >
-                  <div className="text-xs font-medium capitalize text-[#CBBCC9]">
+                <div key={item.date} className="inset-box rounded-xl p-4">
+                  <div className="text-xs font-semibold capitalize text-[var(--text-secondary)]">
                     {formatRussianDate(item.date)}
                   </div>
                   {item.fromEgor && (
                     <div className="mt-2">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-[#D8B8EE]">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">
                         Егор:
                       </span>
-                      <p className="mt-0.5 text-sm leading-relaxed text-[#FAF3F7]">
+                      <p className="font-jura mt-0.5 text-base leading-relaxed text-[var(--text-primary)]">
                         {item.fromEgor.text}
                       </p>
                     </div>
                   )}
                   {item.fromKira && (
-                    <div className="mt-2.5 border-t border-white/10 pt-2">
-                      <span className="text-[11px] font-medium uppercase tracking-wider text-[#E9A6BA]">
+                    <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-2">
+                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--rose-text)]">
                         Кира:
                       </span>
-                      <p className="mt-0.5 text-sm leading-relaxed text-[#FAF3F7]">
+                      <p className="font-jura mt-0.5 text-base leading-relaxed text-[var(--text-primary)]">
                         {item.fromKira.text}
                       </p>
                     </div>
@@ -871,14 +826,14 @@ export function DailyLoveSection({
 
       {/* Модальное окно со всеми 100 признаниями */}
       {pickerOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6 backdrop-blur-[2px]">
-          <div className="scrap-modal flex max-h-[86vh] w-full max-w-2xl flex-col rounded-2xl p-6">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 py-6 backdrop-blur-[2px]">
+          <div className="scrap-modal animate-envelope-reveal flex max-h-[86vh] w-full max-w-2xl flex-col rounded-2xl p-6">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="font-chalk text-2xl text-[#FAF3F7]">
+                <h3 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
                   Все 100 признаний
                 </h3>
-                <p className="text-xs text-[#BFB0C2]">
+                <p className="font-body text-xs text-[var(--text-secondary)]">
                   Нажми на любое, чтобы поставить его Кире на сегодня.
                 </p>
               </div>
@@ -886,20 +841,20 @@ export function DailyLoveSection({
                 type="button"
                 onClick={() => setPickerOpen(false)}
                 aria-label="Закрыть список"
-                className="rounded-full p-1.5 text-[#BFB0C2] hover:bg-white/10"
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-btn-ghost)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
             <div className="relative mt-4">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8E7D93]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={pickerQuery}
                 onChange={(e) => setPickerQuery(e.target.value)}
                 placeholder="Поиск по слову (например: будущее, улыбка, всю жизнь)..."
-                className="w-full rounded-xl border border-white/15 bg-[#120E14] py-2.5 pl-10 pr-4 text-sm text-[#FAF3F7] outline-none placeholder:text-[#7D6E82] focus:border-[#D84D74]"
+                className="theme-input w-full rounded-xl py-2.5 pl-10 pr-4 text-sm outline-none"
               />
             </div>
 
@@ -911,14 +866,14 @@ export function DailyLoveSection({
                   onClick={() => handleSaveEgorPreset(item.idx)}
                   className={`w-full rounded-xl border p-3.5 text-left transition ${
                     selectedPresetIdx === item.idx
-                      ? "border-[#D84D74] bg-[#D84D74]/20"
-                      : "border-white/10 bg-black/25 hover:border-[#CBB3E2]/50 hover:bg-white/8"
+                      ? "border-[var(--rose-accent)] bg-[var(--rose-soft)]"
+                      : "inset-box hover:border-[var(--accent)]"
                   }`}
                 >
-                  <span className="text-[11px] font-semibold text-[#E9A6BA]">
+                  <span className="text-[11px] font-semibold text-[var(--rose-text)]">
                     №{item.idx + 1}
                   </span>
-                  <p className="mt-1 text-sm leading-relaxed text-[#FAF3F7]">
+                  <p className="font-jura mt-1 text-base leading-relaxed text-[var(--text-primary)]">
                     {item.text}
                   </p>
                 </button>

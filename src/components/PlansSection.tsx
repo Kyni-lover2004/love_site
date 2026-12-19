@@ -18,10 +18,7 @@ import type {
   PlanItem,
   PlanStatus,
 } from "@/lib/types";
-import {
-  CutoutKissSticker,
-  WashiTape,
-} from "./CollageDecor";
+import { WashiTape } from "./CollageDecor";
 
 interface PlansSectionProps {
   onActivityChange?: () => void;
@@ -249,10 +246,10 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h2 className="font-chalk text-3xl text-[#FAF3F7]">
+          <h2 className="font-jura text-3xl font-bold text-[var(--text-primary)]">
             Наши планы на будущее
           </h2>
-          <p className="mt-1 text-sm text-[#BFB0C2]">
+          <p className="font-body mt-1 text-sm text-[var(--text-secondary)]">
             Впереди: {activeCount} · Сбылось вместе: {doneCount} ✨
           </p>
         </div>
@@ -262,16 +259,16 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
             <button
               type="button"
               onClick={pickRandomPlan}
-              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-medium text-[#EAD9EE] transition hover:bg-white/10"
+              className="theme-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition"
             >
-              <Dices className="h-4 w-4 text-[#E9A6BA]" />
+              <Dices className="h-4 w-4 text-[var(--rose-accent)]" />
               Выбрать случайный
             </button>
           )}
           <button
             type="button"
             onClick={openCreateModal}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#6E3E82] px-5 py-2.5 text-sm font-medium text-white shadow-sm transition hover:bg-[#5B316C]"
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--accent-hover)]"
           >
             <Plus className="h-4 w-4" />
             Добавить план
@@ -284,10 +281,10 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
         <button
           type="button"
           onClick={() => setHorizonFilter("all")}
-          className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+          className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
             horizonFilter === "all"
-              ? "bg-[#F8E2EA] text-[#261822]"
-              : "border border-white/15 bg-white/5 text-[#D8CADC] hover:bg-white/10"
+              ? "border-[var(--rose-accent)] bg-[var(--rose-accent)] text-white"
+              : "theme-btn"
           }`}
         >
           Все ({plans.length})
@@ -297,10 +294,10 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
             key={key}
             type="button"
             onClick={() => setHorizonFilter(key)}
-            className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition ${
+            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
               horizonFilter === key
-                ? "bg-[#F8E2EA] text-[#261822]"
-                : "border border-white/15 bg-white/5 text-[#D8CADC] hover:bg-white/10"
+                ? "border-[var(--rose-accent)] bg-[var(--rose-accent)] text-white"
+                : "theme-btn"
             }`}
           >
             {HORIZON_META[key].label}
@@ -309,27 +306,22 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
       </div>
 
       <div className="album-spread relative rounded-2xl p-6 sm:p-10">
-        <CutoutKissSticker
-          variant="rose"
-          className="pointer-events-none absolute -bottom-5 right-6 z-20 hidden h-20 w-24 -rotate-[12deg] sm:block"
-        />
-
         {loading ? (
           <div className="grid gap-6 md:grid-cols-2">
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="h-48 animate-pulse rounded-xl bg-white/10"
+                className="h-48 animate-pulse rounded-xl bg-[var(--bg-btn-ghost)]"
               />
             ))}
           </div>
         ) : visiblePlans.length === 0 ? (
           <div className="py-14 text-center">
-            <Compass className="mx-auto h-9 w-9 text-[#E9A6BA]" />
-            <p className="font-chalk mt-3 text-2xl text-[#FAF3F7]">
+            <Compass className="mx-auto h-9 w-9 text-[var(--rose-accent)]" />
+            <p className="font-jura mt-3 text-2xl font-bold text-[var(--text-primary)]">
               В этом разделе пока нет планов
             </p>
-            <p className="mt-1.5 text-sm text-[#BFB0C2]">
+            <p className="font-body mt-1.5 text-sm text-[var(--text-secondary)]">
               Запишите сюда первую идею — от уютного вечера до поездки мечты.
             </p>
           </div>
@@ -344,10 +336,10 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                 <article
                   key={plan.id}
                   style={{
-                    transform: `rotate(${idx % 2 === 0 ? "-0.8" : "0.9"}deg)`,
+                    transform: `rotate(${idx % 2 === 0 ? "-0.7" : "0.8"}deg)`,
                   }}
-                  className={`sticky-note relative flex flex-col justify-between rounded-md border p-6 text-[#251B28] ${hMeta.paper} ${
-                    isHighlighted ? "ring-4 ring-[#E98CA6]" : ""
+                  className={`sticky-note relative flex flex-col justify-between rounded-md border p-6 text-[#2E1923] ${hMeta.paper} ${
+                    isHighlighted ? "ring-4 ring-[var(--rose-accent)]" : ""
                   }`}
                 >
                   <WashiTape
@@ -361,7 +353,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                     <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span
-                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-medium ${hMeta.badge}`}
+                          className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${hMeta.badge}`}
                         >
                           {hMeta.label}
                         </span>
@@ -383,7 +375,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                     </div>
 
                     <h3
-                      className={`font-hand mt-3 text-2xl leading-snug font-bold text-[#251B28] ${
+                      className={`font-jura mt-3 text-xl leading-snug font-bold text-[#2E1923] ${
                         plan.status === "done" ? "line-through opacity-75" : ""
                       }`}
                     >
@@ -391,7 +383,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                     </h3>
 
                     {plan.details && (
-                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-[#3F3142]">
+                      <p className="font-body mt-2 whitespace-pre-line text-sm leading-relaxed text-[#46313E]">
                         {plan.details}
                       </p>
                     )}
@@ -437,7 +429,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                         type="button"
                         onClick={() => openEditModal(plan)}
                         aria-label="Редактировать план"
-                        className="rounded-lg p-1.5 hover:bg-white/70 hover:text-[#251B28]"
+                        className="rounded-lg p-1.5 hover:bg-white/70 hover:text-[#2E1923]"
                       >
                         <Edit3 className="h-3.5 w-3.5" />
                       </button>
@@ -460,17 +452,17 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
 
       {/* Modal for creating/editing plan */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-4 py-6 backdrop-blur-[2px]">
-          <div className="scrap-modal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 sm:p-7">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 py-6 backdrop-blur-[2px]">
+          <div className="scrap-modal animate-envelope-reveal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 sm:p-7">
             <div className="flex items-center justify-between">
-              <h3 className="font-chalk text-2xl text-[#FAF3F7]">
+              <h3 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
                 {editingPlan ? "Редактировать план" : "Новый план на будущее"}
               </h3>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Закрыть"
-                className="rounded-full p-1.5 text-[#BFB0C2] hover:bg-white/10"
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-btn-ghost)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -478,7 +470,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
 
             <form onSubmit={handleSavePlan} className="mt-5 space-y-4">
               <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#BFB0C2]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Что хотим сделать
                 </label>
                 <input
@@ -487,19 +479,19 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                   onChange={(e) => setTitle(e.target.value)}
                   required
                   placeholder="Например: Поехать на пару дней к морю"
-                  className="w-full rounded-xl border border-white/15 bg-[#120E14] px-3.5 py-2.5 text-sm text-[#FAF3F7] outline-none placeholder:text-[#7D6E82] focus:border-[#D84D74]"
+                  className="theme-input w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
                 />
               </div>
 
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#BFB0C2]">
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Раздел
                   </label>
                   <select
                     value={horizon}
                     onChange={(e) => setHorizon(e.target.value as PlanHorizon)}
-                    className="w-full rounded-xl border border-white/15 bg-[#120E14] px-3 py-2.5 text-sm text-[#FAF3F7] outline-none focus:border-[#D84D74]"
+                    className="theme-input w-full rounded-xl px-3 py-2.5 text-sm outline-none"
                   >
                     {(Object.keys(HORIZON_META) as PlanHorizon[]).map((k) => (
                       <option key={k} value={k}>
@@ -510,7 +502,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#BFB0C2]">
+                  <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Когда примерно
                   </label>
                   <input
@@ -518,13 +510,13 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                     value={targetLabel}
                     onChange={(e) => setTargetLabel(e.target.value)}
                     placeholder="Например: Весна 2027"
-                    className="w-full rounded-xl border border-white/15 bg-[#120E14] px-3.5 py-2.5 text-sm text-[#FAF3F7] outline-none placeholder:text-[#7D6E82] focus:border-[#D84D74]"
+                    className="theme-input w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#BFB0C2]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Подробности
                 </label>
                 <textarea
@@ -532,12 +524,12 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                   value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="Детали, места, атмосфера..."
-                  className="w-full rounded-xl border border-white/15 bg-[#120E14] p-3.5 text-sm leading-relaxed text-[#FAF3F7] outline-none placeholder:text-[#7D6E82] focus:border-[#D84D74]"
+                  className="theme-input font-body w-full rounded-xl p-3.5 text-sm leading-relaxed outline-none"
                 />
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-[#BFB0C2]">
+                <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                   Шаги подготовки (необязательно)
                 </label>
                 {checklist.length > 0 && (
@@ -545,7 +537,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                     {checklist.map((step, idx) => (
                       <div
                         key={step.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-black/30 px-3 py-1.5 text-xs text-[#FAF3F7]"
+                        className="inset-box flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs text-[var(--text-primary)]"
                       >
                         <span>{step.text}</span>
                         <button
@@ -556,7 +548,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                             )
                           }
                           aria-label="Убрать шаг"
-                          className="text-[#9E8EA3] hover:text-[#E98CA6]"
+                          className="text-[var(--text-muted)] hover:text-[var(--rose-accent)]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -576,12 +568,12 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                       }
                     }}
                     placeholder="Добавить маленький шаг..."
-                    className="flex-1 rounded-xl border border-white/15 bg-[#120E14] px-3 py-2 text-sm text-[#FAF3F7] outline-none placeholder:text-[#7D6E82] focus:border-[#D84D74]"
+                    className="theme-input flex-1 rounded-xl px-3 py-2 text-sm outline-none"
                   />
                   <button
                     type="button"
                     onClick={addChecklistStep}
-                    className="rounded-xl border border-white/15 bg-white/8 px-3.5 py-2 text-xs font-medium text-[#EAD9EE] hover:bg-white/14"
+                    className="theme-btn rounded-xl px-3.5 py-2 text-xs font-medium"
                   >
                     + Шаг
                   </button>
@@ -592,14 +584,14 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-xl border border-white/15 px-4 py-2.5 text-sm font-medium text-[#D8CADC] hover:bg-white/10"
+                  className="theme-btn rounded-xl px-4 py-2.5 text-sm font-medium"
                 >
                   Отмена
                 </button>
                 <button
                   type="submit"
                   disabled={saving || !title.trim()}
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-[#6E3E82] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#5B316C] disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-[var(--accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
                 >
                   <Sparkles className="h-4 w-4" />
                   {saving ? "Сохраняем..." : "Сохранить план"}
