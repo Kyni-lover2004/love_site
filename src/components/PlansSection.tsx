@@ -240,7 +240,14 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
   return (
     <div>
       {/* Editorial Top Bar */}
-      <section className="mx-auto max-w-6xl px-5 pb-8 pt-8 sm:px-8">
+      <section className="relative mx-auto max-w-6xl px-5 pb-8 pt-8 sm:px-8">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/chrome-swirl.png"
+          alt=""
+          aria-hidden="true"
+          className="animate-chrome-float chrome-sculpture pointer-events-none absolute left-1/2 top-2 hidden w-24 -translate-x-1/2 -rotate-12 opacity-90 lg:block"
+        />
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-jura text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-text)]">
@@ -309,7 +316,21 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
       </section>
 
       {/* Full-bleed VYNE Band */}
-      <section className="vyne-band py-12 sm:py-16">
+      <section className="vyne-band relative overflow-x-clip py-12 sm:py-16">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/chrome-sakura.png"
+          alt=""
+          aria-hidden="true"
+          className="chrome-sculpture pointer-events-none absolute -left-4 -top-8 hidden w-24 -rotate-12 opacity-90 sm:block"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/chrome-butterfly.png"
+          alt=""
+          aria-hidden="true"
+          className="chrome-sculpture pointer-events-none absolute -bottom-7 right-6 hidden w-24 rotate-12 opacity-90 sm:block"
+        />
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           {loading ? (
             <div className="grid gap-6 md:grid-cols-2">

@@ -340,6 +340,23 @@ export function DailyLoveSection({
       {/* 1. VYNE Editorial Hero */}
       <section className="mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8 sm:pt-10">
         <div className="relative flex flex-col items-center justify-center py-2">
+          {/* Small floating chrome accents around hero */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/chrome-butterfly.png"
+            alt=""
+            aria-hidden="true"
+            className="animate-chrome-float chrome-sculpture pointer-events-none absolute left-2 top-8 z-10 w-16 -rotate-12 opacity-90 sm:left-10 sm:w-24"
+          />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/chrome-swirl.png"
+            alt=""
+            aria-hidden="true"
+            className="animate-chrome-float chrome-sculpture pointer-events-none absolute bottom-4 right-2 z-10 w-16 rotate-12 opacity-90 sm:right-12 sm:w-24"
+            style={{ animationDelay: "-2.5s" }}
+          />
+
           {/* Oversized backdrop title like VYNE */}
           <div
             aria-hidden="true"
@@ -348,18 +365,16 @@ export function DailyLoveSection({
             FOR KIRA
           </div>
 
-          <div className="animate-chrome-float -mt-12 w-56 sm:-mt-20 sm:w-72">
+          <div className="animate-chrome-float relative z-10 -mt-10 w-56 sm:-mt-16 sm:w-72">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={
                 theme === "light"
-                  ? "/images/chrome-heart-light.jpg"
-                  : "/images/chrome-heart-dark.jpg"
+                  ? "/images/chrome-heart-light.png"
+                  : "/images/chrome-heart-dark.png"
               }
               alt="Жидкий хром сердце"
-              className={`h-auto w-full object-contain ${
-                theme === "light" ? "chrome-blend-light" : "chrome-blend-dark"
-              }`}
+              className="chrome-sculpture h-auto w-full object-contain"
             />
           </div>
         </div>
@@ -401,7 +416,21 @@ export function DailyLoveSection({
       </section>
 
       {/* 2. VYNE Full-Bleed Mauve / Deep-Plum Showcase Band */}
-      <section ref={bandRef} className="vyne-band py-12 sm:py-16">
+      <section ref={bandRef} className="vyne-band relative overflow-x-clip py-12 sm:py-16">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/chrome-swirl.png"
+          alt=""
+          aria-hidden="true"
+          className="chrome-sculpture pointer-events-none absolute -left-4 -top-8 hidden w-24 -rotate-12 opacity-90 sm:block"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/images/chrome-butterfly.png"
+          alt=""
+          aria-hidden="true"
+          className="chrome-sculpture pointer-events-none absolute -bottom-7 right-6 hidden w-24 rotate-12 opacity-90 sm:block"
+        />
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-4 text-xs tracking-wider uppercase sm:gap-6">
@@ -895,23 +924,12 @@ export function DailyLoveSection({
           {/* Right: Y2K Chrome Sakura Blossom Sculpture */}
           <div className="flex flex-col items-center justify-center lg:col-span-5">
             <div className="animate-chrome-float relative w-64 sm:w-80">
-              {theme === "light" ? (
-                /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src="/images/chrome-sakura.jpg"
-                  alt="Хромированная сакура"
-                  className="chrome-blend-light h-auto w-full object-contain"
-                />
-              ) : (
-                <div className="overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[#F2EFF2] p-3 shadow-2xl">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/chrome-sakura.jpg"
-                    alt="Хромированная сакура"
-                    className="h-auto w-full rounded-full object-contain"
-                  />
-                </div>
-              )}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src="/images/chrome-sakura.png"
+                alt="Хромированная сакура"
+                className="chrome-sculpture h-auto w-full object-contain"
+              />
             </div>
             <p className="font-jura mt-3 text-center text-[11px] uppercase tracking-[0.22em] text-[var(--text-muted)]">
               Навсегда вместе · Егор &amp; Кира

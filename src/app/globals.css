@@ -164,13 +164,8 @@ body {
   border-color: var(--accent);
 }
 
-/* Blend light/dark studio chrome renders cleanly into page */
-[data-theme="light"] .chrome-blend-light {
-  mix-blend-mode: multiply;
-}
-
-[data-theme="dark"] .chrome-blend-dark {
-  mix-blend-mode: lighten;
+.chrome-sculpture {
+  filter: drop-shadow(0 18px 28px rgba(24, 12, 28, 0.22));
 }
 
 /* Sakura falling petals */

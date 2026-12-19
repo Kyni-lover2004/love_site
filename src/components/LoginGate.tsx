@@ -55,21 +55,33 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
 
       <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 px-5 pb-14 pt-2 md:grid-cols-12">
         {/* Left: 3D Liquid-Chrome Sculpture */}
-        <div className="animate-page-enter flex flex-col items-center text-center md:col-span-6">
+        <div className="animate-page-enter relative flex flex-col items-center text-center md:col-span-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/chrome-butterfly.png"
+            alt=""
+            aria-hidden="true"
+            className="animate-chrome-float chrome-sculpture pointer-events-none absolute -top-4 left-4 w-20 -rotate-12 opacity-90 sm:left-8 sm:w-24"
+          />
           <div className="animate-chrome-float relative w-64 sm:w-80">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={
                 theme === "light"
-                  ? "/images/chrome-heart-light.jpg"
-                  : "/images/chrome-heart-dark.jpg"
+                  ? "/images/chrome-heart-light.png"
+                  : "/images/chrome-heart-dark.png"
               }
               alt="Y2K Chrome Heart"
-              className={`h-auto w-full object-contain ${
-                theme === "light" ? "chrome-blend-light" : "chrome-blend-dark"
-              }`}
+              className="chrome-sculpture h-auto w-full object-contain"
             />
           </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/chrome-swirl.png"
+            alt=""
+            aria-hidden="true"
+            className="chrome-sculpture pointer-events-none absolute bottom-4 right-4 w-16 rotate-12 opacity-85 sm:right-10 sm:w-20"
+          />
           <p className="font-jura mt-2 text-xs uppercase tracking-[0.24em] text-[var(--text-muted)]">
             Ежедневные признания · Листочки · Планы
           </p>
