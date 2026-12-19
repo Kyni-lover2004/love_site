@@ -7,6 +7,5 @@ create table if not exists public.kira_store (
 
 alter table public.kira_store enable row level security;
 
--- Серверные роуты Next.js ходят через SERVICE_ROLE_KEY (он обходит RLS автоматически).
--- Если используешь только ANON_KEY, раскомментируй политику ниже:
--- create policy "allow_all_kira_store" on public.kira_store for all using (true) with check (true);
+grant usage on schema public to service_role;
+grant select, insert, update, delete on table public.kira_store to service_role;
