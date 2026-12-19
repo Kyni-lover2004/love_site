@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowUpRight,
   Calendar,
   Camera,
   Edit3,
@@ -13,7 +14,6 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { compressImageToDataUrl } from "@/lib/image-utils";
 import type { BoardNote, NoteColor, NoteTag } from "@/lib/types";
-import { WashiTape } from "./CollageDecor";
 
 interface PinboardSectionProps {
   onActivityChange?: () => void;
@@ -21,31 +21,27 @@ interface PinboardSectionProps {
 
 const COLOR_STYLES: Record<
   NoteColor,
-  { bg: string; border: string; label: string; tape: "pink" | "lavender" | "cream" }
+  { bg: string; border: string; label: string }
 > = {
   blush: {
-    bg: "bg-[#F9E3EB]",
-    border: "border-[#E3BAC8]",
+    bg: "bg-[#FBF0F4]",
+    border: "border-[#E9C9D5]",
     label: "Пыльная роза",
-    tape: "lavender",
   },
   lavender: {
-    bg: "bg-[#ECE0F5]",
-    border: "border-[#CCB7E2]",
+    bg: "bg-[#F3ECFA]",
+    border: "border-[#D9C7EC]",
     label: "Лаванда",
-    tape: "pink",
   },
   vellum: {
-    bg: "bg-[#FBF3E7]",
-    border: "border-[#E2CEB5]",
+    bg: "bg-[#FCF6EE]",
+    border: "border-[#E8D8C3]",
     label: "Пергамент",
-    tape: "pink",
   },
   mauve: {
-    bg: "bg-[#F3DCE9]",
-    border: "border-[#D8B4C9]",
+    bg: "bg-[#F6E8F1]",
+    border: "border-[#DFC2D4]",
     label: "Пион",
-    tape: "cream",
   },
 };
 
@@ -69,7 +65,6 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
     "Все"
   );
 
-  // Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [editingNote, setEditingNote] = useState<BoardNote | null>(null);
   const [title, setTitle] = useState("");
@@ -201,171 +196,176 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
   });
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h2 className="font-jura text-3xl font-bold text-[var(--text-primary)]">
-            Доска листочков и событий
-          </h2>
-          <p className="font-body mt-1 text-sm text-[var(--text-secondary)]">
-            Вклеивайте сюда важные даты, записки на память и фото-моменты.
-          </p>
+    <div>
+      {/* Editorial Top Bar */}
+      <section className="mx-auto max-w-6xl px-5 pb-8 pt-8 sm:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-jura text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-text)]">
+              Collection · Notes
+            </p>
+            <h2 className="font-jura mt-1 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
+              Доска листочков и событий
+            </h2>
+            <p className="font-body mt-1.5 text-sm text-[var(--text-secondary)]">
+              Записывайте важные даты, памятки, мысли и прикрепляйте фото.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={openCreateModal}
+            className="group inline-flex items-center gap-3 rounded-full bg-[var(--accent)] py-2 pl-5 pr-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Прикрепить листочек</span>
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </span>
+          </button>
         </div>
 
-        <button
-          type="button"
-          onClick={openCreateModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--rose-accent)] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--rose-hover)]"
-        >
-          <Plus className="h-4 w-4" />
-          Прикрепить листочек
-        </button>
-      </div>
+        {/* Filters */}
+        <div className="mt-6 flex flex-wrap items-center gap-2">
+          {(["Все", "Закреплено", ...TAGS] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setFilterTag(item)}
+              className={`rounded-full border px-4 py-1.5 text-xs font-semibold transition ${
+                filterTag === item
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white"
+                  : "theme-btn"
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+      </section>
 
-      {/* Filters */}
-      <div className="flex flex-wrap items-center gap-2">
-        {(["Все", "Закреплено", ...TAGS] as const).map((item) => (
-          <button
-            key={item}
-            type="button"
-            onClick={() => setFilterTag(item)}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
-              filterTag === item
-                ? "border-[var(--accent)] bg-[var(--accent)] text-white"
-                : "theme-btn"
-            }`}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+      {/* Full-bleed VYNE Band */}
+      <section className="vyne-band py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          {loading ? (
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-64 animate-pulse rounded-3xl bg-white/15"
+                />
+              ))}
+            </div>
+          ) : visibleNotes.length === 0 ? (
+            <div className="py-16 text-center">
+              <p className="font-jura text-2xl font-bold">
+                На доске пока пусто
+              </p>
+              <p className="font-body mt-2 text-sm opacity-85">
+                Прикрепи первый листочек с чем-то важным для вас двоих.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
+              {visibleNotes.map((note) => {
+                const palette = COLOR_STYLES[note.color] ?? COLOR_STYLES.blush;
+                const dateBadge = formatEventDate(note.eventDate);
 
-      {/* Board surface */}
-      <div className="album-spread relative rounded-2xl p-6 sm:p-10">
-        {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="h-48 animate-pulse rounded-xl bg-[var(--bg-btn-ghost)]"
-              />
-            ))}
-          </div>
-        ) : visibleNotes.length === 0 ? (
-          <div className="py-14 text-center">
-            <p className="font-jura text-2xl font-bold text-[var(--text-primary)]">
-              На доске пока пусто
-            </p>
-            <p className="font-body mt-1.5 text-sm text-[var(--text-secondary)]">
-              Прикрепи первый бумажный листочек с чем-то важным для вас двоих.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-            {visibleNotes.map((note, idx) => {
-              const palette = COLOR_STYLES[note.color] ?? COLOR_STYLES.blush;
-              const dateBadge = formatEventDate(note.eventDate);
+                return (
+                  <article
+                    key={note.id}
+                    className={`group flex flex-col justify-between rounded-t-[44px] rounded-b-3xl border p-6 text-[#24191E] shadow-lg transition duration-300 hover:-translate-y-1 ${palette.bg} ${palette.border}`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-[#68565F] shadow-2xs">
+                          {note.tag}
+                        </span>
 
-              return (
-                <article
-                  key={note.id}
-                  style={{ transform: `rotate(${note.tilt}deg)` }}
-                  className={`sticky-note group relative flex flex-col justify-between rounded-md border p-5 text-[#2E1923] ${palette.bg} ${palette.border}`}
-                >
-                  <WashiTape
-                    tone={palette.tape}
-                    className={`absolute -top-2.5 left-1/2 -translate-x-1/2 ${
-                      idx % 2 === 0 ? "-rotate-2" : "rotate-2"
-                    }`}
-                  />
-
-                  <div>
-                    <div className="flex items-center justify-between gap-2 pt-1">
-                      <span className="rounded-full bg-white/75 px-2.5 py-0.5 text-[11px] font-semibold text-[#5A445E]">
-                        {note.tag}
-                      </span>
-
-                      <div className="flex items-center gap-0.5 opacity-80 transition group-hover:opacity-100">
-                        <button
-                          type="button"
-                          onClick={() => handleTogglePin(note)}
-                          title={note.pinned ? "Открепить" : "Закрепить сверху"}
-                          aria-label={
-                            note.pinned ? "Открепить" : "Закрепить сверху"
-                          }
-                          className={`rounded-lg p-1.5 transition hover:bg-white/70 ${
-                            note.pinned ? "text-[#6E3E82]" : "text-[#7A687E]"
-                          }`}
-                        >
-                          {note.pinned ? (
-                            <Pin className="h-3.5 w-3.5 fill-current" />
-                          ) : (
-                            <PinOff className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => openEditModal(note)}
-                          aria-label="Редактировать листочек"
-                          className="rounded-lg p-1.5 text-[#7A687E] transition hover:bg-white/70 hover:text-[#2E1923]"
-                        >
-                          <Edit3 className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(note.id)}
-                          aria-label="Удалить листочек"
-                          className="rounded-lg p-1.5 text-[#7A687E] transition hover:bg-white/70 hover:text-[#A13B56]"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
+                        <div className="flex items-center gap-0.5 opacity-80 transition group-hover:opacity-100">
+                          <button
+                            type="button"
+                            onClick={() => handleTogglePin(note)}
+                            title={
+                              note.pinned ? "Открепить" : "Закрепить сверху"
+                            }
+                            aria-label={
+                              note.pinned ? "Открепить" : "Закрепить сверху"
+                            }
+                            className={`rounded-full p-1.5 transition hover:bg-white ${
+                              note.pinned ? "text-[#8C4F5F]" : "text-[#7A687E]"
+                            }`}
+                          >
+                            {note.pinned ? (
+                              <Pin className="h-3.5 w-3.5 fill-current" />
+                            ) : (
+                              <PinOff className="h-3.5 w-3.5" />
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(note)}
+                            aria-label="Редактировать листочек"
+                            className="rounded-full p-1.5 text-[#7A687E] transition hover:bg-white hover:text-[#24191E]"
+                          >
+                            <Edit3 className="h-3.5 w-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(note.id)}
+                            aria-label="Удалить листочек"
+                            className="rounded-full p-1.5 text-[#7A687E] transition hover:bg-white hover:text-[#A13B56]"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
                       </div>
+
+                      {note.photoDataUrl && (
+                        <div className="mt-4 overflow-hidden rounded-t-[60px] rounded-b-2xl border-4 border-white bg-white shadow-xs">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={note.photoDataUrl}
+                            alt={note.title}
+                            className="max-h-48 w-full object-cover"
+                          />
+                        </div>
+                      )}
+
+                      <h3 className="font-jura mt-4 text-xl leading-snug font-bold text-[#24191E]">
+                        {note.title}
+                      </h3>
+
+                      {note.content && (
+                        <p className="font-body mt-2 whitespace-pre-line text-sm leading-relaxed text-[#4F3B44]">
+                          {note.content}
+                        </p>
+                      )}
                     </div>
 
-                    {note.photoDataUrl && (
-                      <div className="mt-3 overflow-hidden rounded-sm border-4 border-white bg-white shadow-xs">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={note.photoDataUrl}
-                          alt={note.title}
-                          className="max-h-44 w-full object-cover"
-                        />
-                      </div>
-                    )}
-
-                    <h3 className="font-jura mt-3 text-xl leading-snug font-bold text-[#2E1923]">
-                      {note.title}
-                    </h3>
-
-                    {note.content && (
-                      <p className="font-body mt-2 whitespace-pre-line text-sm leading-relaxed text-[#46313E]">
-                        {note.content}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="mt-5 flex items-center justify-between gap-2 border-t border-black/10 pt-3 text-xs text-[#6B5870]">
-                    <span className="font-medium">
-                      {note.author === "egor" ? "от Егора" : "от Киры"}
-                    </span>
-                    {dateBadge && (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2 py-0.5 text-[11px] font-medium text-[#5A445E]">
-                        <Calendar className="h-3 w-3" />
-                        {dateBadge}
+                    <div className="mt-6 flex items-center justify-between gap-2 border-t border-black/10 pt-3.5 text-xs text-[#68565F]">
+                      <span className="font-semibold">
+                        {note.author === "egor" ? "от Егора" : "от Киры"}
                       </span>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-      </div>
+                      {dateBadge && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-[#68565F]">
+                          <Calendar className="h-3 w-3" />
+                          {dateBadge}
+                        </span>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
 
       {/* Create / Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 py-6 backdrop-blur-[2px]">
-          <div className="scrap-modal animate-envelope-reveal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl p-6 sm:p-7">
+          <div className="scrap-modal animate-envelope-reveal max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-3xl p-6 sm:p-7">
             <div className="flex items-center justify-between">
               <h3 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
                 {editingNote ? "Редактировать листочек" : "Новый листочек"}
@@ -374,7 +374,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Закрыть"
-                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-btn-ghost)]"
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-pill-ghost)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -383,7 +383,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
             <form onSubmit={handleSaveNote} className="mt-5 space-y-4">
               <div>
                 <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                  Цвет бумаги
+                  Оттенок карточки
                 </label>
                 <div className="grid grid-cols-4 gap-2">
                   {(Object.keys(COLOR_STYLES) as NoteColor[]).map((key) => {
@@ -393,9 +393,9 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                         key={key}
                         type="button"
                         onClick={() => setColor(key)}
-                        className={`rounded-xl border px-2 py-2 text-xs font-medium text-[#2E1923] transition ${st.bg} ${
+                        className={`rounded-full border px-2 py-2 text-xs font-medium text-[#24191E] transition ${st.bg} ${
                           color === key
-                            ? "border-[var(--rose-accent)] ring-2 ring-[var(--rose-accent)]/60"
+                            ? "border-[var(--accent)] ring-2 ring-[var(--accent)]/60"
                             : st.border
                         }`}
                       >
@@ -414,7 +414,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                   <select
                     value={tag}
                     onChange={(e) => setTag(e.target.value as NoteTag)}
-                    className="theme-input w-full rounded-xl px-3 py-2.5 text-sm outline-none"
+                    className="theme-input w-full rounded-full px-3.5 py-2.5 text-sm outline-none"
                   >
                     {TAGS.map((t) => (
                       <option key={t} value={t}>
@@ -432,7 +432,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                     type="date"
                     value={eventDate}
                     onChange={(e) => setEventDate(e.target.value)}
-                    className="theme-input w-full rounded-xl px-3 py-2 text-sm outline-none"
+                    className="theme-input w-full rounded-full px-3.5 py-2 text-sm outline-none"
                   />
                 </div>
               </div>
@@ -446,7 +446,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Например: Важная дата или смешная мысль"
-                  className="theme-input w-full rounded-xl px-3.5 py-2.5 text-sm outline-none"
+                  className="theme-input w-full rounded-full px-4 py-2.5 text-sm outline-none"
                 />
               </div>
 
@@ -459,7 +459,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                   value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Запиши сюда то, что важно запомнить..."
-                  className="theme-input font-body w-full rounded-xl p-3.5 text-sm leading-relaxed outline-none"
+                  className="theme-input font-body w-full rounded-2xl p-4 text-sm leading-relaxed outline-none"
                 />
               </div>
 
@@ -477,13 +477,13 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                     <img
                       src={photoDataUrl}
                       alt="Прикреплённое фото"
-                      className="max-h-36 rounded-lg border-2 border-white"
+                      className="max-h-36 rounded-2xl border-2 border-white"
                     />
                     <button
                       type="button"
                       onClick={() => setPhotoDataUrl("")}
                       aria-label="Убрать фото"
-                      className="absolute -right-2 -top-2 rounded-full bg-[var(--rose-accent)] p-1 text-white"
+                      className="absolute -right-2 -top-2 rounded-full bg-[var(--accent)] p-1 text-white"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -492,10 +492,10 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="theme-btn inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-xs font-medium"
+                    className="theme-btn inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs font-medium"
                   >
-                    <Camera className="h-4 w-4 text-[var(--rose-accent)]" />
-                    Прикрепить фото к листочку
+                    <Camera className="h-4 w-4 text-[var(--accent-text)]" />
+                    Прикрепить фото
                   </button>
                 )}
               </div>
@@ -505,7 +505,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                   type="checkbox"
                   checked={pinned}
                   onChange={(e) => setPinned(e.target.checked)}
-                  className="h-4 w-4 accent-[var(--rose-accent)]"
+                  className="h-4 w-4 accent-[var(--accent)]"
                 />
                 Закрепить в самом верху доски
               </label>
@@ -514,16 +514,16 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="theme-btn rounded-xl px-4 py-2.5 text-sm font-medium"
+                  className="theme-btn rounded-full px-5 py-2.5 text-sm font-medium"
                 >
                   Отмена
                 </button>
                 <button
                   type="submit"
                   disabled={saving || (!title.trim() && !content.trim() && !photoDataUrl)}
-                  className="rounded-xl bg-[var(--rose-accent)] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--rose-hover)] disabled:opacity-60"
+                  className="rounded-full bg-[var(--accent)] px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
                 >
-                  {saving ? "Крепим..." : "Сохранить листочек"}
+                  {saving ? "Сохраняем..." : "Сохранить листочек"}
                 </button>
               </div>
             </form>

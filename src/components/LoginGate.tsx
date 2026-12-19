@@ -1,16 +1,16 @@
 "use client";
 
-import { Eye, EyeOff, Heart, Lock } from "lucide-react";
+import { ArrowUpRight, Eye, EyeOff, Lock } from "lucide-react";
 import { useState } from "react";
 import type { UserId } from "@/lib/types";
-import { WashiTape } from "./CollageDecor";
-import { ThemeToggle } from "./ThemeProvider";
+import { ThemeToggle, useTheme } from "./ThemeProvider";
 
 interface LoginGateProps {
   onSuccess: (userId: UserId) => void;
 }
 
 export function LoginGate({ onSuccess }: LoginGateProps) {
+  const { theme } = useTheme();
   const [selectedUser, setSelectedUser] = useState<UserId>("kira");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -41,33 +41,50 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center px-5 py-10">
-      <div className="album-spread animate-page-enter relative w-full max-w-md rounded-2xl p-7 sm:p-10">
-        <WashiTape
-          tone="lavender"
-          className="absolute -top-2 left-10 -rotate-3"
-        />
+    <div className="flex min-h-screen flex-col">
+      {/* Minimal VYNE top bar */}
+      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-5 py-5">
+        <span className="font-body text-xs tracking-wide text-[var(--text-secondary)]">
+          Только для двоих
+        </span>
+        <span className="font-jura text-sm font-bold tracking-[0.22em] text-[var(--accent-text)]">
+          EGOR &amp; KIRA
+        </span>
+        <ThemeToggle />
+      </header>
 
-        <div className="flex items-center justify-between gap-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--accent-text)]">
-            наш закрытый альбом
+      <div className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-8 px-5 pb-14 pt-2 md:grid-cols-12">
+        {/* Left: 3D Liquid-Chrome Sculpture */}
+        <div className="animate-page-enter flex flex-col items-center text-center md:col-span-6">
+          <div className="animate-chrome-float relative w-64 sm:w-80">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={
+                theme === "light"
+                  ? "/images/chrome-heart-light.jpg"
+                  : "/images/chrome-heart-dark.jpg"
+              }
+              alt="Y2K Chrome Heart"
+              className={`h-auto w-full object-contain ${
+                theme === "light" ? "chrome-blend-light" : "chrome-blend-dark"
+              }`}
+            />
+          </div>
+          <p className="font-jura mt-2 text-xs uppercase tracking-[0.24em] text-[var(--text-muted)]">
+            Ежедневные признания · Листочки · Планы
           </p>
-          <ThemeToggle />
         </div>
 
-        <h1 className="font-jura mt-3 text-4xl font-bold tracking-tight text-[var(--text-primary)]">
-          Егор &amp; Кира
-        </h1>
-        <p className="font-body mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-          Признания на каждый день, важные листочки, фото и общие планы на всю
-          жизнь.
-        </p>
+        {/* Right: Sleek Editorial Login Surface */}
+        <div className="vyne-surface animate-envelope-reveal rounded-3xl p-7 sm:p-9 md:col-span-6">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-text)]">
+            Вход в пространство
+          </p>
+          <h1 className="font-jura mt-2 text-3xl font-bold tracking-tight text-[var(--text-primary)]">
+            Выбери свой профиль
+          </h1>
 
-        <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-          <div>
-            <span className="mb-2 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-              Кто открывает альбом?
-            </span>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
             <div className="grid grid-cols-2 gap-3">
               <button
                 type="button"
@@ -75,26 +92,17 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
                   setSelectedUser("kira");
                   setError(null);
                 }}
-                className={`rounded-xl border p-3.5 text-left transition ${
+                className={`rounded-2xl border p-4 text-left transition ${
                   selectedUser === "kira"
-                    ? "border-[var(--rose-accent)] bg-[var(--rose-soft)] shadow-sm"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-btn-ghost)] hover:border-[var(--border-strong)]"
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-pill-ghost)] hover:border-[var(--border-strong)]"
                 }`}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-full ${
-                      selectedUser === "kira"
-                        ? "bg-[var(--rose-accent)] text-white"
-                        : "bg-[var(--rose-soft)] text-[var(--rose-text)]"
-                    }`}
-                  >
-                    <Heart className="h-3.5 w-3.5" />
-                  </span>
+                <span className="font-jura block text-base font-bold text-[var(--text-primary)]">
                   Кира
                 </span>
-                <span className="font-body mt-1 block text-xs text-[var(--text-secondary)]">
-                  Моя половинка
+                <span className="font-body mt-0.5 block text-xs text-[var(--text-secondary)]">
+                  Моя любимая
                 </span>
               </button>
 
@@ -104,86 +112,76 @@ export function LoginGate({ onSuccess }: LoginGateProps) {
                   setSelectedUser("egor");
                   setError(null);
                 }}
-                className={`rounded-xl border p-3.5 text-left transition ${
+                className={`rounded-2xl border p-4 text-left transition ${
                   selectedUser === "egor"
-                    ? "border-[var(--accent)] bg-[var(--accent-soft)] shadow-sm"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-btn-ghost)] hover:border-[var(--border-strong)]"
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-pill-ghost)] hover:border-[var(--border-strong)]"
                 }`}
               >
-                <span className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-                  <span
-                    className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-bold ${
-                      selectedUser === "egor"
-                        ? "bg-[var(--accent)] text-white"
-                        : "bg-[var(--accent-soft)] text-[var(--accent-text)]"
-                    }`}
-                  >
-                    Е
-                  </span>
+                <span className="font-jura block text-base font-bold text-[var(--text-primary)]">
                   Егор
                 </span>
-                <span className="font-body mt-1 block text-xs text-[var(--text-secondary)]">
+                <span className="font-body mt-0.5 block text-xs text-[var(--text-secondary)]">
                   Твой Егор
                 </span>
               </button>
             </div>
-          </div>
 
-          <div>
-            <label
-              htmlFor="login-password"
-              className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
-            >
-              Пароль
-            </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                id="login-password"
-                type={showPassword ? "text" : "password"}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={`Пароль для ${selectedUser === "kira" ? "Киры" : "Егора"}`}
-                autoComplete="current-password"
-                className="theme-input w-full rounded-xl py-2.5 pl-10 pr-11 text-sm outline-none transition"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            <div>
+              <label
+                htmlFor="login-password"
+                className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]"
               >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
+                Пароль
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
+                <input
+                  id="login-password"
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={`Пароль для ${selectedUser === "kira" ? "Киры" : "Егора"}`}
+                  autoComplete="current-password"
+                  className="theme-input w-full rounded-full py-2.5 pl-10 pr-11 text-sm outline-none transition"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? "Скрыть пароль" : "Показать пароль"}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
             </div>
-          </div>
 
-          {error && (
-            <p className="rounded-xl border border-[var(--rose-accent)]/40 bg-[var(--rose-soft)] px-3.5 py-2.5 text-xs text-[var(--rose-text)]">
-              {error}
-            </p>
-          )}
+            {error && (
+              <p className="rounded-2xl border border-[var(--rose-accent)]/40 bg-[var(--rose-soft)] px-4 py-2.5 text-xs text-[var(--rose-text)]">
+                {error}
+              </p>
+            )}
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-95 disabled:opacity-60"
-            style={{
-              backgroundColor:
-                selectedUser === "kira"
-                  ? "var(--rose-accent)"
-                  : "var(--accent)",
-            }}
-          >
-            {loading
-              ? "Открываем альбом..."
-              : `Открыть как ${selectedUser === "kira" ? "Кира" : "Егор"}`}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={loading}
+              className="group inline-flex w-full items-center justify-between rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            >
+              <span>
+                {loading
+                  ? "Открываем..."
+                  : `Войти как ${selectedUser === "kira" ? "Кира" : "Егор"}`}
+              </span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <ArrowUpRight className="h-4 w-4" />
+              </span>
+            </button>
+          </form>
+        </div>
       </div>
     </div>
   );

@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  ArrowUpRight,
   BookOpen,
   Camera,
   Check,
@@ -11,23 +12,24 @@ import {
   MailOpen,
   PenLine,
   Search,
-  Send,
   Sparkles,
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { compressImageToDataUrl } from "@/lib/image-utils";
 import type {
+  AppTab,
   CoverPolaroid,
   DailyEntry,
   DailySettings,
   UserId,
 } from "@/lib/types";
-import { WashiTape } from "./CollageDecor";
+import { useTheme } from "./ThemeProvider";
 
 interface DailyLoveSectionProps {
   userId: UserId;
   onActivityChange?: () => void;
+  onNavigateTab?: (tab: AppTab) => void;
 }
 
 function getLocalDateKey(): string {
@@ -51,7 +53,9 @@ function formatRussianDate(dateKey: string): string {
 export function DailyLoveSection({
   userId,
   onActivityChange,
+  onNavigateTab,
 }: DailyLoveSectionProps) {
+  const { theme } = useTheme();
   const [todayKey] = useState(getLocalDateKey);
   const [todayEntry, setTodayEntry] = useState<DailyEntry>({ date: todayKey });
   const [archive, setArchive] = useState<DailyEntry[]>([]);
@@ -63,18 +67,17 @@ export function DailyLoveSection({
   const [kiraTemplates, setKiraTemplates] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Egor controls
   const [egorTab, setEgorTab] = useState<"preset" | "manual">("preset");
   const [selectedPresetIdx, setSelectedPresetIdx] = useState<number>(0);
   const [egorDraft, setEgorDraft] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerQuery, setPickerQuery] = useState("");
 
-  // Kira compose state
   const [kiraDraft, setKiraDraft] = useState("");
 
-  // Photo upload
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const bandRef = useRef<HTMLElement | null>(null);
+  const editorRef = useRef<HTMLDivElement | null>(null);
   const [photoCaption, setPhotoCaption] = useState("");
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
@@ -320,9 +323,8 @@ export function DailyLoveSection({
 
   if (loading) {
     return (
-      <div className="album-spread mx-auto max-w-4xl animate-pulse rounded-2xl p-8 sm:p-10">
-        <div className="h-6 w-44 rounded bg-[var(--bg-btn-ghost)]" />
-        <div className="mt-6 h-48 rounded-2xl bg-[var(--bg-btn-ghost)]" />
+      <div className="mx-auto max-w-5xl px-5 py-16">
+        <div className="h-72 animate-pulse rounded-3xl bg-[var(--bg-pill-ghost)]" />
       </div>
     );
   }
@@ -331,190 +333,219 @@ export function DailyLoveSection({
   const kiraMsg = todayEntry.fromKira;
   const isSealedForKira = userId === "kira" && egorMsg && !egorMsg.openedAt;
   const pastEntries = archive.filter((item) => item.date !== todayKey);
+  const featuredPhoto = coverPolaroids[0];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-8">
-      {/* 1. Главная страница сегодняшнего дня */}
-      <section className="album-spread relative rounded-2xl px-6 py-8 sm:px-11 sm:py-10">
-        {/* Верхняя строчка страницы */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
-          <div className="flex items-center gap-2.5">
-            <Heart className="h-4 w-4 fill-[var(--rose-accent)] text-[var(--rose-accent)]" />
-            <span className="font-jura text-lg font-semibold capitalize text-[var(--text-primary)] sm:text-xl">
-              {formatRussianDate(todayKey)}
-            </span>
+    <div>
+      {/* 1. VYNE Editorial Hero */}
+      <section className="mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8 sm:pt-10">
+        <div className="relative flex flex-col items-center justify-center py-2">
+          {/* Oversized backdrop title like VYNE */}
+          <div
+            aria-hidden="true"
+            className="font-jura pointer-events-none select-none text-center text-[15vw] leading-none font-bold tracking-tighter text-[var(--accent-text)] opacity-15 sm:text-[130px]"
+          >
+            FOR KIRA
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {egorMsg && userId === "egor" && (
-              <span
-                className={`rounded-full px-3 py-1 text-xs font-medium ${
-                  egorMsg.openedAt
-                    ? "bg-[var(--rose-soft)] text-[var(--rose-text)]"
-                    : "bg-[var(--accent-soft)] text-[var(--accent-text)]"
-                }`}
-              >
-                {egorMsg.openedAt ? "Кира прочитала" : "Ждёт Киру"}
-              </span>
-            )}
-            {egorMsg && (
-              <span className="theme-btn rounded-full px-3 py-1 text-xs text-[var(--text-secondary)]">
-                {egorMsg.source === "manual"
-                  ? "Написано Егором"
-                  : typeof egorMsg.presetIndex === "number"
-                    ? `Признание №${egorMsg.presetIndex + 1} из 100`
-                    : "Из 100 признаний"}
-              </span>
-            )}
+          <div className="animate-chrome-float -mt-12 w-56 sm:-mt-20 sm:w-72">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={
+                theme === "light"
+                  ? "/images/chrome-heart-light.jpg"
+                  : "/images/chrome-heart-dark.jpg"
+              }
+              alt="Жидкий хром сердце"
+              className={`h-auto w-full object-contain ${
+                theme === "light" ? "chrome-blend-light" : "chrome-blend-dark"
+              }`}
+            />
           </div>
         </div>
 
-        <div className="mt-7 grid items-center gap-9 md:grid-cols-12">
-          {/* Левая колонка */}
-          <div className="md:col-span-7">
-            {!egorMsg ? (
-              <div className="py-8">
-                <p className="font-jura text-2xl font-semibold text-[var(--text-primary)]">
-                  На сегодня страница ещё пустая
-                </p>
-                <p className="font-body mt-2 text-sm text-[var(--text-secondary)]">
-                  {userId === "egor"
-                    ? "Выбери признание из 100 ниже или напиши от себя."
-                    : "Егор скоро оставит здесь сегодняшнее признание для тебя."}
-                </p>
-              </div>
-            ) : isSealedForKira ? (
-              <div className="animate-envelope-reveal relative my-3 rounded-2xl border border-[#E5CAD7]/60 bg-[#F8E2EA] p-6 text-center text-[#2E1923] shadow-lg sm:p-8">
-                <WashiTape
-                  tone="lavender"
-                  className="absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-2"
-                />
-                <div className="mx-auto mt-2 flex h-14 w-14 items-center justify-center rounded-full bg-[#C8527A] text-white shadow-md">
-                  <MailOpen className="h-6 w-6" />
-                </div>
-                <h2 className="font-jura mt-4 text-2xl font-bold text-[#2E1923]">
-                  Кира, для тебя есть записка на сегодня
-                </h2>
-                <p className="font-body mt-1.5 text-sm text-[#6E4A5C]">
-                  Открой, чтобы прочитать сегодняшние слова от Егора.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => handleMarkOpened("egor")}
-                  className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#C8527A] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#B13F66]"
-                >
-                  <Heart className="h-4 w-4" />
-                  Открыть записку
-                </button>
-              </div>
-            ) : (
-              <div className="animate-envelope-reveal relative">
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--rose-text)]">
-                  Для моей Киры
-                </p>
+        {/* Asymmetric editorial bottom row */}
+        <div className="mt-4 flex flex-col justify-between gap-6 border-t border-[var(--border-subtle)] pt-6 sm:flex-row sm:items-end">
+          <div className="space-y-1">
+            <p className="font-jura text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-text)]">
+              Сегодняшний выпуск
+            </p>
+            <p className="font-body text-sm capitalize text-[var(--text-secondary)]">
+              {formatRussianDate(todayKey)}
+            </p>
+          </div>
 
-                <blockquote className="font-jura mt-3 text-2xl leading-[1.48] font-medium text-[var(--text-primary)] sm:text-[28px]">
-                  «{egorMsg.text}»
-                </blockquote>
+          <div className="max-w-xs space-y-3">
+            <p className="font-body text-xs leading-relaxed text-[var(--text-secondary)]">
+              Маленькое напоминание о том, как сильно мы любим друг друга,
+              общие воспоминания и планы на всю жизнь.
+            </p>
+            <button
+              type="button"
+              onClick={() =>
+                bandRef.current?.scrollIntoView({ behavior: "smooth" })
+              }
+              className="group inline-flex items-center gap-3 rounded-full bg-[var(--accent)] py-1.5 pl-5 pr-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
+            >
+              <span>
+                {isSealedForKira
+                  ? "Открыть послание"
+                  : "Смотреть послание дня"}
+              </span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </span>
+            </button>
+          </div>
+        </div>
+      </section>
 
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-5">
-                  <span className="font-jura text-xl font-semibold text-[var(--accent-text)]">
-                    Твой Егор
+      {/* 2. VYNE Full-Bleed Mauve / Deep-Plum Showcase Band */}
+      <section ref={bandRef} className="vyne-band py-12 sm:py-16">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4 text-xs tracking-wider uppercase sm:gap-6">
+              <span className="opacity-65">От Егора</span>
+              <h2 className="font-jura text-lg font-bold tracking-[0.14em] sm:text-xl">
+                ПРИЗНАНИЕ ДНЯ
+              </h2>
+              <span className="opacity-65">Для Киры</span>
+            </div>
+
+            {egorMsg && (
+              <div className="flex items-center gap-2">
+                {userId === "egor" && (
+                  <span className="rounded-full bg-white/15 px-3 py-1 text-xs font-medium">
+                    {egorMsg.openedAt ? "Кира прочитала" : "Ждёт Киру"}
                   </span>
-
-                  {userId === "kira" ? (
-                    <button
-                      type="button"
-                      onClick={() => handleToggleHeart("egor")}
-                      className={`inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition ${
-                        egorMsg.heart
-                          ? "border-[var(--rose-accent)] bg-[var(--rose-soft)] text-[var(--rose-text)]"
-                          : "theme-btn"
-                      } ${heartAnimating ? "animate-heart-pop" : ""}`}
-                    >
-                      <Heart
-                        className={`h-4 w-4 transition ${
-                          egorMsg.heart
-                            ? "fill-[var(--rose-accent)] text-[var(--rose-accent)]"
-                            : ""
-                        }`}
-                      />
-                      {egorMsg.heart ? "И я тебя люблю" : "Отправить сердечко"}
-                    </button>
-                  ) : (
-                    egorMsg.heart && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--rose-soft)] px-3.5 py-1.5 text-xs font-medium text-[var(--rose-text)]">
-                        <Heart className="h-3.5 w-3.5 fill-[var(--rose-accent)] text-[var(--rose-accent)]" />
-                        Кира отправила сердечко
-                      </span>
-                    )
-                  )}
-                </div>
+                )}
+                <span className="rounded-full border border-white/25 px-3 py-1 text-xs opacity-90">
+                  {egorMsg.source === "manual"
+                    ? "Написано вручную"
+                    : typeof egorMsg.presetIndex === "number"
+                      ? `№${egorMsg.presetIndex + 1} из 100`
+                      : "Из 100 признаний"}
+                </span>
               </div>
             )}
           </div>
 
-          {/* Правая колонка: Полароиды со скотчем */}
-          <div className="md:col-span-5">
-            <div className="relative mx-auto max-w-[270px]">
-              {coverPolaroids.length === 0 ? (
-                <div className="polaroid-frame relative rotate-[2deg] rounded-xs p-3 pb-7 transition duration-300 hover:rotate-0">
-                  <WashiTape
-                    tone="pink"
-                    className="absolute -top-2.5 left-1/2 -translate-x-1/2 -rotate-3"
-                  />
-                  <div className="aspect-square overflow-hidden bg-[#1D1721]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/images/polaroid-walk.jpg"
-                      alt="Прогулка вдвоём"
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <p className="font-jura mt-2.5 text-center text-base font-semibold text-[#36263A]">
-                    рядом с тобой
+          {/* 3 Arch-Inspired VYNE Cards */}
+          <div className="mt-10 grid gap-6 md:grid-cols-12">
+            {/* Arch 1: Today's Love Message */}
+            <div className="vyne-arch flex flex-col justify-between p-7 pt-12 text-center sm:p-9 sm:pt-14 md:col-span-5">
+              {!egorMsg ? (
+                <div className="my-auto py-8">
+                  <p className="font-jura text-xl font-bold">
+                    На сегодня ещё нет текста
+                  </p>
+                  <p className="font-body mt-2 text-xs opacity-80">
+                    {userId === "egor"
+                      ? "Выбери из 100 признаний или напиши ниже."
+                      : "Егор скоро оставит записку."}
                   </p>
                 </div>
+              ) : isSealedForKira ? (
+                <div className="animate-envelope-reveal my-auto py-6">
+                  <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/25">
+                    <MailOpen className="h-6 w-6" />
+                  </div>
+                  <h3 className="font-jura mt-4 text-2xl font-bold">
+                    Кира, тебе записка
+                  </h3>
+                  <p className="font-body mt-2 text-xs opacity-85">
+                    Нажми, чтобы прочитать сегодняшние слова от Егора.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => handleMarkOpened("egor")}
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-xs font-bold text-[#24191E] shadow-sm transition hover:scale-[1.02]"
+                  >
+                    Открыть записку
+                    <ArrowUpRight className="h-4 w-4" />
+                  </button>
+                </div>
               ) : (
-                <div className="space-y-4">
-                  {coverPolaroids.slice(0, 2).map((photo, idx) => (
-                    <div
-                      key={photo.id}
-                      style={{ transform: `rotate(${photo.tilt}deg)` }}
-                      className="polaroid-frame group relative rounded-xs p-2.5 pb-6 transition duration-300 hover:rotate-0"
-                    >
-                      <WashiTape
-                        tone={idx % 2 === 0 ? "pink" : "lavender"}
-                        className="absolute -top-2.5 left-1/2 -translate-x-1/2 rotate-2"
-                      />
+                <div className="animate-envelope-reveal flex h-full flex-col justify-between">
+                  <div>
+                    <span className="inline-block rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                      Today
+                    </span>
+                    <blockquote className="font-jura mt-5 text-xl leading-relaxed font-semibold sm:text-2xl">
+                      «{egorMsg.text}»
+                    </blockquote>
+                  </div>
+
+                  <div className="mt-7 flex flex-col items-center gap-3 border-t border-white/20 pt-5">
+                    <span className="font-jura text-sm font-bold tracking-wider uppercase opacity-90">
+                      Твой Егор
+                    </span>
+
+                    {userId === "kira" ? (
                       <button
                         type="button"
-                        onClick={() => handleRemovePolaroid(photo.id)}
-                        title="Убрать фото с обложки"
-                        aria-label="Убрать фото"
-                        className="absolute right-1.5 top-1.5 z-10 rounded-full bg-black/65 p-1 text-white opacity-0 transition group-hover:opacity-100"
+                        onClick={() => handleToggleHeart("egor")}
+                        className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold transition ${
+                          egorMsg.heart
+                            ? "bg-white text-[#8C4F5F]"
+                            : "bg-white/20 text-white hover:bg-white/30"
+                        } ${heartAnimating ? "animate-heart-pop" : ""}`}
                       >
-                        <X className="h-3.5 w-3.5" />
-                      </button>
-                      <div className="aspect-[4/3] overflow-hidden bg-[#1D1721]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={photo.dataUrl}
-                          alt={photo.caption || "Наше фото"}
-                          className="h-full w-full object-cover"
+                        <Heart
+                          className={`h-3.5 w-3.5 ${
+                            egorMsg.heart ? "fill-[#B57C8A] text-[#B57C8A]" : ""
+                          }`}
                         />
-                      </div>
-                      <p className="font-jura mt-2 text-center text-sm font-semibold text-[#36263A]">
-                        {photo.caption ||
-                          (photo.author === "egor" ? "от Егора" : "от Киры")}
-                      </p>
-                    </div>
-                  ))}
+                        {egorMsg.heart ? "И я тебя люблю" : "Отправить сердечко"}
+                      </button>
+                    ) : (
+                      egorMsg.heart && (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/20 px-3.5 py-1.5 text-xs font-semibold">
+                          <Heart className="h-3.5 w-3.5 fill-white" />
+                          Кира отправила сердечко
+                        </span>
+                      )
+                    )}
+                  </div>
                 </div>
               )}
+            </div>
 
-              {/* Загрузить своё фото */}
-              <div className="mt-5 space-y-2 text-center">
+            {/* Arch 2: Photo Showcase (Polaroid / Couple Photo) */}
+            <div className="vyne-arch flex flex-col justify-between p-6 pt-8 text-center md:col-span-4">
+              <div className="relative mx-auto w-full max-w-[240px]">
+                <span className="mb-3 inline-block rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                  Moment
+                </span>
+                <div className="relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-2xl border-4 border-white/80 bg-black/20 shadow-md">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={
+                      featuredPhoto
+                        ? featuredPhoto.dataUrl
+                        : "/images/polaroid-walk.jpg"
+                    }
+                    alt={featuredPhoto?.caption || "Прогулка вдвоём"}
+                    className="h-full w-full object-cover"
+                  />
+                  {featuredPhoto && (
+                    <button
+                      type="button"
+                      onClick={() => handleRemovePolaroid(featuredPhoto.id)}
+                      title="Убрать фото"
+                      aria-label="Убрать фото"
+                      className="absolute right-2 top-3 rounded-full bg-black/60 p-1.5 text-white transition hover:bg-black/80"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                <p className="font-jura mt-3 text-sm font-semibold">
+                  {featuredPhoto?.caption || "Рядом с тобой"}
+                </p>
+              </div>
+
+              <div className="mt-4 space-y-2">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -526,308 +557,373 @@ export function DailyLoveSection({
                   type="text"
                   value={photoCaption}
                   onChange={(e) => setPhotoCaption(e.target.value)}
-                  placeholder="Подпись к фото (необяз.)"
-                  className="theme-input w-full rounded-lg px-2.5 py-1.5 text-center text-xs outline-none"
+                  placeholder="Подпись к фото..."
+                  className="w-full rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-center text-xs text-white placeholder:text-white/65 outline-none focus:bg-white/20"
                 />
                 <button
                   type="button"
                   disabled={uploadingPhoto}
                   onClick={() => fileInputRef.current?.click()}
-                  className="theme-btn inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-medium transition disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#24191E] transition hover:scale-[1.02] disabled:opacity-60"
                 >
-                  <Camera className="h-3.5 w-3.5 text-[var(--rose-accent)]" />
-                  {uploadingPhoto ? "Вклеиваем..." : "Вклеить ваше фото"}
+                  <Camera className="h-3.5 w-3.5" />
+                  {uploadingPhoto ? "Загружаем..." : "Загрузить ваше фото"}
                 </button>
+              </div>
+            </div>
+
+            {/* Arch 3: Kira's Note / Quick Shortcuts */}
+            <div className="vyne-arch flex flex-col justify-between p-7 pt-12 text-center md:col-span-3">
+              <div>
+                <span className="inline-block rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
+                  От Киры
+                </span>
+                {kiraMsg ? (
+                  <div className="mt-5">
+                    <p className="font-jura text-lg leading-relaxed font-semibold">
+                      «{kiraMsg.text}»
+                    </p>
+                    {userId === "egor" && (
+                      <button
+                        type="button"
+                        onClick={() => handleToggleHeart("kira")}
+                        className={`mt-4 inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold transition ${
+                          kiraMsg.heart
+                            ? "bg-white text-[#8C4F5F]"
+                            : "bg-white/20 text-white hover:bg-white/30"
+                        }`}
+                      >
+                        <Heart
+                          className={`h-3.5 w-3.5 ${
+                            kiraMsg.heart ? "fill-[#B57C8A] text-[#B57C8A]" : ""
+                          }`}
+                        />
+                        {kiraMsg.heart ? "Сердечко" : "Ответить ❤️"}
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <p className="font-body mt-6 text-xs leading-relaxed opacity-85">
+                    {userId === "kira"
+                      ? "Оставь тёплый ответ для Егора в блоке ниже — ему сразу придёт уведомление."
+                      : "Здесь появится ответная записка от Киры, когда она напишет её сегодня."}
+                  </p>
+                )}
+              </div>
+
+              <div className="mt-6 space-y-2 border-t border-white/20 pt-4">
+                <button
+                  type="button"
+                  onClick={() =>
+                    editorRef.current?.scrollIntoView({ behavior: "smooth" })
+                  }
+                  className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#24191E] transition hover:scale-[1.02]"
+                >
+                  {userId === "egor" ? "Изменить текст" : "Написать ответ"}
+                  <ArrowUpRight className="h-3.5 w-3.5" />
+                </button>
+                {onNavigateTab && (
+                  <button
+                    type="button"
+                    onClick={() => onNavigateTab("plans")}
+                    className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white/15 px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
+                  >
+                    Наши планы
+                    <ArrowUpRight className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 2. Ответная записка от Киры (видна Егору) */}
-      {userId === "egor" && kiraMsg && (
-        <section className="animate-envelope-reveal relative mx-auto max-w-2xl -rotate-[0.5deg] rounded-2xl border border-[#E4C2CE] bg-[#F8E2EA] p-6 text-[#2E1923] shadow-lg transition hover:rotate-0">
-          <WashiTape
-            tone="cream"
-            className="absolute -top-2.5 left-10 -rotate-3"
-          />
+      {/* 3. Bottom VYNE Editorial Split: Controls Left + 3D Chrome Sakura Sculpture Right */}
+      <section
+        ref={editorRef}
+        className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16"
+      >
+        <div className="grid items-center gap-10 lg:grid-cols-12">
+          {/* Left: Author Editor */}
+          <div className="space-y-6 lg:col-span-7">
+            {userId === "egor" ? (
+              <div className="vyne-surface rounded-3xl p-6 sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <h2 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
+                      Управление признанием
+                    </h2>
+                    <p className="font-body mt-0.5 text-xs text-[var(--text-secondary)]">
+                      Выбери готовое из 100 или напиши от себя.
+                    </p>
+                  </div>
 
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#9E3559]">
-              Ответная записка от Киры
-            </span>
-            <button
-              type="button"
-              onClick={() => handleToggleHeart("kira")}
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium transition ${
-                kiraMsg.heart
-                  ? "border-[#794596] bg-[#EADFF5] text-[#4C295E]"
-                  : "border-[#D7B2C0] bg-white/75 text-[#5C3A48] hover:bg-white"
-              }`}
-            >
-              <Heart
-                className={`h-3.5 w-3.5 ${
-                  kiraMsg.heart ? "fill-[#794596] text-[#794596]" : ""
-                }`}
-              />
-              {kiraMsg.heart ? "Сердечко отправлено" : "Поставить сердечко"}
-            </button>
-          </div>
-          <p className="font-jura mt-3 text-2xl leading-relaxed font-medium text-[#2E1923]">
-            {kiraMsg.text}
-          </p>
-          <span className="font-jura mt-2 block text-base font-semibold text-[#9E3559]">
-            Твоя Кира
-          </span>
-        </section>
-      )}
+                  <label className="inset-box flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-xs text-[var(--text-secondary)]">
+                    <input
+                      type="checkbox"
+                      checked={dailySettings.autoFrom100ForKira}
+                      onChange={handleToggleAutoDaily}
+                      className="h-4 w-4 accent-[var(--accent)]"
+                    />
+                    Автоподбор на новый день
+                  </label>
+                </div>
 
-      {/* 3. Блок автора */}
-      {userId === "egor" ? (
-        <section className="album-panel rounded-2xl p-6 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
-                Что показать Кире сегодня
-              </h2>
-              <p className="font-body mt-0.5 text-xs text-[var(--text-secondary)]">
-                Выбери признание из 100 заготовленных заранее или напиши своё.
-              </p>
-            </div>
-
-            <label className="inset-box flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2 text-xs text-[var(--text-secondary)]">
-              <input
-                type="checkbox"
-                checked={dailySettings.autoFrom100ForKira}
-                onChange={handleToggleAutoDaily}
-                className="h-4 w-4 accent-[var(--accent)]"
-              />
-              Автоподбор на новый день
-            </label>
-          </div>
-
-          <div className="inset-box mt-5 inline-flex rounded-xl p-1">
-            <button
-              type="button"
-              onClick={() => setEgorTab("preset")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
-                egorTab === "preset"
-                  ? "bg-[var(--accent)] text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              Выбрать из 100 признаний
-            </button>
-            <button
-              type="button"
-              onClick={() => setEgorTab("manual")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold transition ${
-                egorTab === "manual"
-                  ? "bg-[var(--accent)] text-white"
-                  : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-              }`}
-            >
-              <PenLine className="h-3.5 w-3.5" />
-              Написать самому
-            </button>
-          </div>
-
-          {egorTab === "preset" ? (
-            <div className="mt-5 space-y-4">
-              <div className="inset-box rounded-xl p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
-                  <span className="font-semibold text-[var(--accent-text)]">
-                    Признание №{selectedPresetIdx + 1} из {confessions.length}
-                  </span>
+                <div className="inset-box mt-5 inline-flex rounded-full p-1">
                   <button
                     type="button"
-                    onClick={() => setPickerOpen(true)}
-                    className="font-semibold text-[var(--rose-text)] underline-offset-2 hover:underline"
+                    onClick={() => setEgorTab("preset")}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                      egorTab === "preset"
+                        ? "bg-[var(--accent)] text-white"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
                   >
-                    Открыть весь список (100)
+                    <BookOpen className="h-3.5 w-3.5" />
+                    Из 100 признаний
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEgorTab("manual")}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                      egorTab === "manual"
+                        ? "bg-[var(--accent)] text-white"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <PenLine className="h-3.5 w-3.5" />
+                    Написать самому
                   </button>
                 </div>
-                <p className="font-jura mt-2.5 text-lg leading-relaxed font-medium text-[var(--text-primary)]">
-                  {confessions[selectedPresetIdx] ?? ""}
+
+                {egorTab === "preset" ? (
+                  <div className="mt-5 space-y-4">
+                    <div className="inset-box rounded-2xl p-4 sm:p-5">
+                      <div className="flex items-center justify-between gap-2 text-xs text-[var(--text-secondary)]">
+                        <span className="font-semibold text-[var(--accent-text)]">
+                          Признание №{selectedPresetIdx + 1} из{" "}
+                          {confessions.length}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setPickerOpen(true)}
+                          className="font-semibold text-[var(--accent-text)] underline-offset-2 hover:underline"
+                        >
+                          Открыть все 100
+                        </button>
+                      </div>
+                      <p className="font-jura mt-2.5 text-base leading-relaxed font-medium text-[var(--text-primary)]">
+                        {confessions[selectedPresetIdx] ?? ""}
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <button
+                        type="button"
+                        onClick={pickRandomConfession}
+                        className="theme-btn inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold transition"
+                      >
+                        <Dices className="h-4 w-4 text-[var(--accent-text)]" />
+                        Другое из 100
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={saving}
+                        onClick={() => handleSaveEgorPreset(selectedPresetIdx)}
+                        className="group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] py-2 pl-5 pr-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                      >
+                        <span>
+                          {saving ? "Сохраняем..." : "Поставить на сегодня"}
+                        </span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
+                          <Sparkles className="h-3.5 w-3.5" />
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <form onSubmit={handleSaveEgorManual} className="mt-5 space-y-4">
+                    <textarea
+                      rows={4}
+                      value={egorDraft}
+                      onChange={(e) => setEgorDraft(e.target.value)}
+                      placeholder="Напиши Кире своими словами..."
+                      className="theme-input font-body w-full rounded-2xl p-4 text-sm leading-relaxed outline-none"
+                    />
+                    <div className="flex justify-end">
+                      <button
+                        type="submit"
+                        disabled={saving || !egorDraft.trim()}
+                        className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] py-2 pl-5 pr-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                      >
+                        <span>
+                          {saving ? "Сохраняем..." : "Поставить на сегодня"}
+                        </span>
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </span>
+                      </button>
+                    </div>
+                  </form>
+                )}
+
+                {feedback && (
+                  <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-500">
+                    <Check className="h-4 w-4" />
+                    {feedback}
+                  </p>
+                )}
+              </div>
+            ) : (
+              <div className="vyne-surface rounded-3xl p-6 sm:p-8">
+                <h2 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
+                  Написать Егору в ответ
+                </h2>
+                <p className="font-body mt-0.5 text-xs text-[var(--text-secondary)]">
+                  Напиши пару тёплых слов или выбери шаблон и подправь под себя.
                 </p>
-              </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-3">
+                {kiraTemplates.length > 0 && (
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {kiraTemplates.map((tpl, idx) => (
+                      <button
+                        key={idx}
+                        type="button"
+                        onClick={() => setKiraDraft(tpl)}
+                        className="rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-3 py-1.5 text-left text-xs text-[var(--accent-text)] transition hover:opacity-85"
+                      >
+                        {tpl.length > 42 ? `${tpl.slice(0, 42)}…` : tpl}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
+                <form onSubmit={handleSaveKiraMessage} className="mt-4 space-y-3">
+                  <textarea
+                    rows={3}
+                    value={kiraDraft}
+                    onChange={(e) => setKiraDraft(e.target.value)}
+                    placeholder="Напиши что-нибудь тёплое для Егора..."
+                    className="theme-input font-body w-full rounded-2xl p-4 text-sm leading-relaxed outline-none"
+                  />
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    {kiraMsg?.heart ? (
+                      <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
+                        <Heart className="h-3.5 w-3.5 fill-[var(--accent)] text-[var(--accent)]" />
+                        Егор поставил сердечко
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <button
+                      type="submit"
+                      disabled={saving || !kiraDraft.trim()}
+                      className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] py-2 pl-5 pr-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                    >
+                      <span>{saving ? "Отправляем..." : "Отправить Егору"}</span>
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </span>
+                    </button>
+                  </div>
+
+                  {feedback && (
+                    <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-500">
+                      <Check className="h-4 w-4" />
+                      {feedback}
+                    </p>
+                  )}
+                </form>
+              </div>
+            )}
+
+            {/* Archive toggle */}
+            {pastEntries.length > 0 && (
+              <div className="vyne-panel rounded-3xl px-6 py-4">
                 <button
                   type="button"
-                  onClick={pickRandomConfession}
-                  className="theme-btn inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition"
+                  onClick={() => setArchiveOpen((prev) => !prev)}
+                  className="flex w-full items-center justify-between text-left"
                 >
-                  <Dices className="h-4 w-4 text-[var(--rose-accent)]" />
-                  Другое из 100
+                  <div>
+                    <h3 className="font-jura text-lg font-bold text-[var(--text-primary)]">
+                      Архив прошлых дней
+                    </h3>
+                    <p className="font-body text-xs text-[var(--text-secondary)]">
+                      Сохранённых дней: {pastEntries.length}
+                    </p>
+                  </div>
+                  {archiveOpen ? (
+                    <ChevronUp className="h-5 w-5 text-[var(--text-secondary)]" />
+                  ) : (
+                    <ChevronDown className="h-5 w-5 text-[var(--text-secondary)]" />
+                  )}
                 </button>
 
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => handleSaveEgorPreset(selectedPresetIdx)}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--rose-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--rose-hover)] disabled:opacity-60"
-                >
-                  <Sparkles className="h-4 w-4" />
-                  {saving ? "Сохраняем..." : "Показать это Кире сегодня"}
-                </button>
+                {archiveOpen && (
+                  <div className="mt-4 space-y-3 border-t border-[var(--border-subtle)] pt-4">
+                    {pastEntries.map((item) => (
+                      <div key={item.date} className="inset-box rounded-2xl p-4">
+                        <div className="text-xs font-semibold capitalize text-[var(--text-secondary)]">
+                          {formatRussianDate(item.date)}
+                        </div>
+                        {item.fromEgor && (
+                          <p className="font-jura mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
+                            <span className="font-bold text-[var(--accent-text)]">
+                              Егор:{" "}
+                            </span>
+                            {item.fromEgor.text}
+                          </p>
+                        )}
+                        {item.fromKira && (
+                          <p className="font-jura mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
+                            <span className="font-bold text-[var(--rose-text)]">
+                              Кира:{" "}
+                            </span>
+                            {item.fromKira.text}
+                          </p>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            </div>
-          ) : (
-            <form onSubmit={handleSaveEgorManual} className="mt-5 space-y-4">
-              <textarea
-                rows={4}
-                value={egorDraft}
-                onChange={(e) => setEgorDraft(e.target.value)}
-                placeholder="Напиши Кире своими словами..."
-                className="theme-input font-body w-full rounded-xl p-4 text-sm leading-relaxed outline-none"
-              />
-              <div className="flex justify-end">
-                <button
-                  type="submit"
-                  disabled={saving || !egorDraft.trim()}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--rose-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--rose-hover)] disabled:opacity-60"
-                >
-                  <Send className="h-4 w-4" />
-                  {saving ? "Сохраняем..." : "Поставить на сегодня"}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {feedback && (
-            <p className="mt-3 flex items-center gap-1.5 text-xs font-medium text-emerald-500">
-              <Check className="h-4 w-4" />
-              {feedback}
-            </p>
-          )}
-        </section>
-      ) : (
-        <section className="album-panel rounded-2xl p-6 sm:p-7">
-          <div>
-            <h2 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
-              Написать Егору в ответ
-            </h2>
-            <p className="font-body mt-0.5 text-xs text-[var(--text-secondary)]">
-              Напиши от себя пару слов или выбери быстрый шаблон и подправь под
-              себя.
-            </p>
+            )}
           </div>
 
-          {kiraTemplates.length > 0 && (
-            <div className="mt-4 flex flex-wrap gap-2">
-              {kiraTemplates.map((tpl, idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setKiraDraft(tpl)}
-                  className="rounded-full border border-[var(--rose-accent)]/35 bg-[var(--rose-soft)] px-3 py-1.5 text-left text-xs text-[var(--rose-text)] transition hover:opacity-85"
-                >
-                  {tpl.length > 44 ? `${tpl.slice(0, 44)}…` : tpl}
-                </button>
-              ))}
-            </div>
-          )}
-
-          <form onSubmit={handleSaveKiraMessage} className="mt-4 space-y-3">
-            <textarea
-              rows={3}
-              value={kiraDraft}
-              onChange={(e) => setKiraDraft(e.target.value)}
-              placeholder="Напиши что-нибудь тёплое для Егора..."
-              className="theme-input font-body w-full rounded-xl p-4 text-sm leading-relaxed outline-none"
-            />
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              {kiraMsg?.heart ? (
-                <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--accent-text)]">
-                  <Heart className="h-3.5 w-3.5 fill-[var(--rose-accent)] text-[var(--rose-accent)]" />
-                  Егор уже прочитал и поставил сердечко
-                </span>
+          {/* Right: Y2K Chrome Sakura Blossom Sculpture */}
+          <div className="flex flex-col items-center justify-center lg:col-span-5">
+            <div className="animate-chrome-float relative w-64 sm:w-80">
+              {theme === "light" ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src="/images/chrome-sakura.jpg"
+                  alt="Хромированная сакура"
+                  className="chrome-blend-light h-auto w-full object-contain"
+                />
               ) : (
-                <span />
-              )}
-              <button
-                type="submit"
-                disabled={saving || !kiraDraft.trim()}
-                className="inline-flex items-center gap-2 rounded-xl bg-[var(--rose-accent)] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--rose-hover)] disabled:opacity-60"
-              >
-                <Send className="h-4 w-4" />
-                {saving ? "Отправляем..." : "Отправить Егору"}
-              </button>
-            </div>
-
-            {feedback && (
-              <p className="flex items-center gap-1.5 text-xs font-medium text-emerald-500">
-                <Check className="h-4 w-4" />
-                {feedback}
-              </p>
-            )}
-          </form>
-        </section>
-      )}
-
-      {/* 4. Архив прошлых дней */}
-      {pastEntries.length > 0 && (
-        <section className="album-panel rounded-2xl px-6 py-4">
-          <button
-            type="button"
-            onClick={() => setArchiveOpen((prev) => !prev)}
-            className="flex w-full items-center justify-between text-left"
-          >
-            <div>
-              <h3 className="font-jura text-xl font-bold text-[var(--text-primary)]">
-                Архив прошлых дней
-              </h3>
-              <p className="font-body text-xs text-[var(--text-secondary)]">
-                Сохранённых дней: {pastEntries.length}
-              </p>
-            </div>
-            {archiveOpen ? (
-              <ChevronUp className="h-5 w-5 text-[var(--text-secondary)]" />
-            ) : (
-              <ChevronDown className="h-5 w-5 text-[var(--text-secondary)]" />
-            )}
-          </button>
-
-          {archiveOpen && (
-            <div className="mt-4 space-y-3 border-t border-[var(--border-subtle)] pt-4">
-              {pastEntries.map((item) => (
-                <div key={item.date} className="inset-box rounded-xl p-4">
-                  <div className="text-xs font-semibold capitalize text-[var(--text-secondary)]">
-                    {formatRussianDate(item.date)}
-                  </div>
-                  {item.fromEgor && (
-                    <div className="mt-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-text)]">
-                        Егор:
-                      </span>
-                      <p className="font-jura mt-0.5 text-base leading-relaxed text-[var(--text-primary)]">
-                        {item.fromEgor.text}
-                      </p>
-                    </div>
-                  )}
-                  {item.fromKira && (
-                    <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-2">
-                      <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--rose-text)]">
-                        Кира:
-                      </span>
-                      <p className="font-jura mt-0.5 text-base leading-relaxed text-[var(--text-primary)]">
-                        {item.fromKira.text}
-                      </p>
-                    </div>
-                  )}
+                <div className="overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[#F2EFF2] p-3 shadow-2xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src="/images/chrome-sakura.jpg"
+                    alt="Хромированная сакура"
+                    className="h-auto w-full rounded-full object-contain"
+                  />
                 </div>
-              ))}
+              )}
             </div>
-          )}
-        </section>
-      )}
+            <p className="font-jura mt-3 text-center text-[11px] uppercase tracking-[0.22em] text-[var(--text-muted)]">
+              Навсегда вместе · Егор &amp; Кира
+            </p>
+          </div>
+        </div>
+      </section>
 
       {/* Модальное окно со всеми 100 признаниями */}
       {pickerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 px-4 py-6 backdrop-blur-[2px]">
-          <div className="scrap-modal animate-envelope-reveal flex max-h-[86vh] w-full max-w-2xl flex-col rounded-2xl p-6">
+          <div className="scrap-modal animate-envelope-reveal flex max-h-[86vh] w-full max-w-2xl flex-col rounded-3xl p-6">
             <div className="flex items-center justify-between gap-4">
               <div>
                 <h3 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
@@ -841,7 +937,7 @@ export function DailyLoveSection({
                 type="button"
                 onClick={() => setPickerOpen(false)}
                 aria-label="Закрыть список"
-                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-btn-ghost)]"
+                className="rounded-full p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-pill-ghost)]"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -854,7 +950,7 @@ export function DailyLoveSection({
                 value={pickerQuery}
                 onChange={(e) => setPickerQuery(e.target.value)}
                 placeholder="Поиск по слову (например: будущее, улыбка, всю жизнь)..."
-                className="theme-input w-full rounded-xl py-2.5 pl-10 pr-4 text-sm outline-none"
+                className="theme-input w-full rounded-full py-2.5 pl-10 pr-4 text-sm outline-none"
               />
             </div>
 
@@ -864,13 +960,13 @@ export function DailyLoveSection({
                   key={item.idx}
                   type="button"
                   onClick={() => handleSaveEgorPreset(item.idx)}
-                  className={`w-full rounded-xl border p-3.5 text-left transition ${
+                  className={`w-full rounded-2xl border p-3.5 text-left transition ${
                     selectedPresetIdx === item.idx
-                      ? "border-[var(--rose-accent)] bg-[var(--rose-soft)]"
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)]"
                       : "inset-box hover:border-[var(--accent)]"
                   }`}
                 >
-                  <span className="text-[11px] font-semibold text-[var(--rose-text)]">
+                  <span className="text-[11px] font-semibold text-[var(--accent-text)]">
                     №{item.idx + 1}
                   </span>
                   <p className="font-jura mt-1 text-base leading-relaxed text-[var(--text-primary)]">

@@ -1,14 +1,6 @@
 "use client";
 
-import {
-  Bell,
-  CalendarHeart,
-  CheckCheck,
-  Heart,
-  LogOut,
-  Settings,
-  StickyNote,
-} from "lucide-react";
+import { Bell, CheckCheck, LogOut, Settings } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   AppTab,
@@ -152,68 +144,49 @@ export function AppShell({
 
   return (
     <div className="min-h-screen pb-16">
-      {/* Header */}
-      <header className="album-header sticky top-0 z-30 backdrop-blur-md">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--accent-soft)] text-[var(--rose-accent)]">
-              <Heart className="h-4 w-4 fill-current" />
-            </span>
-            <div>
-              <h1 className="font-jura text-xl leading-none font-bold text-[var(--text-primary)] sm:text-2xl">
-                Егор &amp; Кира
-              </h1>
-              <p className="font-body mt-0.5 text-[11px] text-[var(--text-muted)]">
-                {userId === "egor" ? "в альбоме: Егор" : "в альбоме: Кира"}
-              </p>
-            </div>
-          </div>
-
-          {/* Navigation tabs */}
+      {/* VYNE Editorial Top Navigation */}
+      <header className="vyne-header sticky top-0 z-30 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-start justify-between gap-4 px-5 py-3.5 sm:items-center sm:px-8">
+          {/* Left editorial link stack (like VYNE Explore/Collections/About) */}
           <nav
-            aria-label="Разделы сайта"
-            className="order-3 flex w-full items-center justify-center gap-2 sm:order-2 sm:w-auto"
+            aria-label="Разделы"
+            className="flex flex-wrap items-center gap-3 sm:gap-5"
           >
-            <button
-              type="button"
-              onClick={() => setActiveTab("today")}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:flex-initial sm:text-sm ${
-                activeTab === "today"
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm"
-                  : "theme-btn"
-              }`}
-            >
-              <Heart className="h-3.5 w-3.5" />
-              Сегодня
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("board")}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:flex-initial sm:text-sm ${
-                activeTab === "board"
-                  ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-sm"
-                  : "theme-btn"
-              }`}
-            >
-              <StickyNote className="h-3.5 w-3.5" />
-              Листочки
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab("plans")}
-              className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold transition sm:flex-initial sm:text-sm ${
-                activeTab === "plans"
-                  ? "border-[var(--rose-accent)] bg-[var(--rose-accent)] text-white shadow-sm"
-                  : "theme-btn"
-              }`}
-            >
-              <CalendarHeart className="h-3.5 w-3.5" />
-              Планы
-            </button>
+            {(
+              [
+                { id: "today", label: "Сегодня" },
+                { id: "board", label: "Листочки" },
+                { id: "plans", label: "Планы" },
+              ] as const
+            ).map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActiveTab(item.id)}
+                className={`font-jura text-xs font-semibold tracking-wide transition sm:text-sm ${
+                  activeTab === item.id
+                    ? "text-[var(--accent-text)] underline decoration-2 underline-offset-4"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </nav>
 
-          {/* Actions: Theme Toggle, Notifications, Settings, Logout */}
-          <div className="order-2 flex items-center gap-1.5 sm:order-3">
+          {/* Center wordmark */}
+          <div className="hidden text-center md:block">
+            <span className="font-jura text-base font-bold tracking-[0.24em] text-[var(--accent-text)]">
+              EGOR &amp; KIRA
+            </span>
+          </div>
+
+          {/* Right controls */}
+          <div className="flex items-center gap-1.5">
+            <span className="font-body mr-1 hidden text-xs text-[var(--text-muted)] sm:inline">
+              {userId === "egor" ? "Егор" : "Кира"}
+            </span>
+
             <ThemeToggle compact />
 
             <div className="relative" ref={notifRef}>
@@ -221,11 +194,11 @@ export function AppShell({
                 type="button"
                 onClick={() => setNotifOpen((prev) => !prev)}
                 aria-label="Уведомления"
-                className="theme-btn relative rounded-xl p-2 transition"
+                className="theme-btn relative rounded-full p-2 transition"
               >
                 <Bell className="h-4 w-4" />
                 {unreadCount > 0 && (
-                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--rose-accent)] px-1 text-[10px] font-bold text-white">
+                  <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--accent)] px-1 text-[10px] font-bold text-white">
                     {unreadCount > 9 ? "9+" : unreadCount}
                   </span>
                 )}
@@ -264,8 +237,8 @@ export function AppShell({
                           onClick={() => handleOpenNotification(item)}
                           className={`w-full rounded-xl p-2.5 text-left transition ${
                             item.read
-                              ? "hover:bg-[var(--bg-btn-ghost)]"
-                              : "bg-[var(--rose-soft)] hover:opacity-90"
+                              ? "hover:bg-[var(--bg-pill-ghost)]"
+                              : "bg-[var(--accent-soft)] hover:opacity-90"
                           }`}
                         >
                           <div className="flex items-start justify-between gap-2">
@@ -273,7 +246,7 @@ export function AppShell({
                               {item.title}
                             </span>
                             {!item.read && (
-                              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[var(--rose-accent)]" />
+                              <span className="mt-1 h-2 w-2 shrink-0 rounded-full bg-[var(--accent)]" />
                             )}
                           </div>
                           {item.preview && (
@@ -296,11 +269,11 @@ export function AppShell({
               type="button"
               onClick={() => setSettingsOpen(true)}
               aria-label="Настройки аккаунта"
-              className="theme-btn relative rounded-xl p-2 transition"
+              className="theme-btn relative rounded-full p-2 transition"
             >
               <Settings className="h-4 w-4" />
               {isDefaultPassword && (
-                <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-[var(--rose-accent)]" />
+                <span className="absolute right-0 top-0 h-2.5 w-2.5 rounded-full bg-[var(--accent)]" />
               )}
             </button>
 
@@ -308,7 +281,7 @@ export function AppShell({
               type="button"
               onClick={handleLogout}
               aria-label="Выйти"
-              className="theme-btn rounded-xl p-2 transition"
+              className="theme-btn rounded-full p-2 transition"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -317,21 +290,23 @@ export function AppShell({
       </header>
 
       {/* Main Content */}
-      <main className="px-4 pt-7 sm:px-6 sm:pt-10">
+      <main>
         {storageBackend === "ephemeral-tmp" && (
-          <div className="mx-auto mb-6 max-w-4xl rounded-xl border border-amber-400/40 bg-amber-500/15 px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)]">
-            <strong>Внимание:</strong> облачная база ещё не подключена, поэтому
-            записи на Vercel сохраняются временно и не синхронизируются между
-            устройствами. Подключи <strong>Supabase</strong> или{" "}
-            <strong>Upstash Redis</strong> в настройках Vercel и сделай
-            Redeploy.
+          <div className="mx-auto mt-5 max-w-5xl px-5">
+            <div className="rounded-2xl border border-amber-400/40 bg-amber-500/15 px-4 py-3 text-xs leading-relaxed text-[var(--text-primary)]">
+              <strong>Внимание:</strong> облачная база ещё не подключена, поэтому
+              записи на Vercel сохраняются временно. Подключи{" "}
+              <strong>Supabase</strong> в Vercel и сделай Redeploy.
+            </div>
           </div>
         )}
+
         {activeTab === "today" && (
           <div key="today" className="animate-page-enter">
             <DailyLoveSection
               userId={userId}
               onActivityChange={fetchNotifications}
+              onNavigateTab={setActiveTab}
             />
           </div>
         )}
