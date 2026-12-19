@@ -284,3 +284,68 @@ body {
     transform: none;
   }
 }
+
+/* Album cover and reading layout */
+html { scroll-padding-top: 5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+button:enabled { cursor: pointer; }
+:focus-visible { outline: 3px solid currentColor !important; outline-offset: 3px; }
+main { overflow-wrap: anywhere; }
+main blockquote { white-space: pre-wrap; }
+.animate-page-enter { animation-fill-mode: backwards; }
+.album-cover {
+  background: radial-gradient(ellipse 42% 52% at 50% 40%, var(--accent-soft), transparent);
+}
+.cover-caption, .cover-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.cover-caption { border-top: 1px solid var(--border-subtle); padding-top: 1.3rem; }
+.cover-action {
+  background: var(--accent-text);
+  color: var(--bg-page);
+  padding: .88rem 1.4rem;
+  font: 600 .9375rem var(--font-sans);
+  border-radius: 2rem;
+  transition: box-shadow .22s;
+}
+.cover-action:hover { box-shadow: 0 0 0 6px var(--accent-soft); }
+.vyne-arch {
+  border-radius: 50% 50% 1.6rem 1.6rem / 5rem 5rem 1.6rem 1.6rem;
+  border: 1px solid #ffffff24;
+  background-image: linear-gradient(170deg, #ffffff0b, transparent 55%);
+}
+.vyne-header nav button { min-height: 40px; font-size: .9rem; }
+.vyne-header .theme-btn { min-width: 38px; min-height: 38px; display: grid; place-items: center; }
+[data-theme=light] {
+  --bg-band: #84495c;
+  --bg-band-card: #94586a;
+  --text-muted: #79616b;
+  --accent: #934e64;
+  --accent-hover: #803e54;
+}
+[data-theme=dark] { --accent: #84529f; --text-muted: #b6a1cb; }
+@media (width < 640px) {
+  .vyne-header > div { align-items: center; padding: .55rem .85rem; gap: .3rem; }
+  .vyne-header nav { gap: .8rem; }
+  .notification-list { position: fixed; inset: 100% .75rem auto; width: auto; }
+  .cover-caption { flex-direction: column; text-align: center; }
+  .cover-action { justify-content: center; width: min(100%, 20rem); }
+  .vyne-band h2 { font-size: 1rem; letter-spacing: .04em; }
+  input:not([type=checkbox]), textarea, select { font-size: 16px; }
+}
+@media (width < 510px) {
+  html { scroll-padding-top: 6.7rem; }
+  .vyne-header > div { flex-direction: column-reverse; gap: 0; padding-bottom: .15rem; }
+  .vyne-header > div > div:last-child, .vyne-header nav { width: 100%; justify-content: space-between; }
+  .vyne-header > div > div:last-child > span { display: inline; margin-right: auto; font-size: .95rem; }
+  .vyne-header nav button { flex: 1 0 auto; }
+  .vyne-band h2 { text-align: center; }
+}
+.us-page {
+  background: radial-gradient(ellipse 50% 40% at 50% 30%, var(--accent-soft), transparent);
+}

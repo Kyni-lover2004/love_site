@@ -1,11 +1,14 @@
 "use client";
 
+import { albumRequest } from "@/lib/album-request";
 import {
   ArrowUpRight,
   BookOpen,
   Camera,
   Check,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Dices,
   Heart,
@@ -84,13 +87,18 @@ export function DailyLoveSection({
   const [heartAnimating, setHeartAnimating] = useState(false);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const [archiveQuery, setArchiveQuery] = useState("");
+  const [archiveLimit, setArchiveLimit] = useState(10);
   const [archiveOpen, setArchiveOpen] = useState(false);
 
+  const [loadError, setLoadError] = useState(false);
   const loadDaily = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
-      const res = await fetch(`/api/daily?date=${encodeURIComponent(todayKey)}`);
-      if (!res.ok) return;
+      const res = await albumRequest(`/api/daily?date=${encodeURIComponent(todayKey)}`);
+      if (!res.ok) throw new Error();
       const data = (await res.json()) as {
         todayEntry: DailyEntry;
         archive: DailyEntry[];
@@ -119,6 +127,8 @@ export function DailyLoveSection({
       if (data.todayEntry?.fromKira) {
         setKiraDraft(data.todayEntry.fromKira.text);
       }
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -134,7 +144,7 @@ export function DailyLoveSection({
   }
 
   async function handleMarkOpened(targetAuthor: "egor" | "kira") {
-    const res = await fetch("/api/daily", {
+    const res = await albumRequest("/api/daily", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -153,7 +163,7 @@ export function DailyLoveSection({
   async function handleToggleHeart(targetAuthor: "egor" | "kira") {
     setHeartAnimating(true);
     setTimeout(() => setHeartAnimating(false), 400);
-    const res = await fetch("/api/daily", {
+    const res = await albumRequest("/api/daily", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -172,7 +182,7 @@ export function DailyLoveSection({
   async function handleSaveEgorPreset(indexToSave: number) {
     setSaving(true);
     try {
-      const res = await fetch("/api/daily", {
+      const res = await albumRequest("/api/daily", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -200,7 +210,7 @@ export function DailyLoveSection({
     if (!egorDraft.trim()) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/daily", {
+      const res = await albumRequest("/api/daily", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -226,7 +236,7 @@ export function DailyLoveSection({
     if (!kiraDraft.trim()) return;
     setSaving(true);
     try {
-      const res = await fetch("/api/daily", {
+      const res = await albumRequest("/api/daily", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -249,7 +259,7 @@ export function DailyLoveSection({
 
   async function handleToggleAutoDaily() {
     const next = !dailySettings.autoFrom100ForKira;
-    const res = await fetch("/api/daily", {
+    const res = await albumRequest("/api/daily", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -269,7 +279,7 @@ export function DailyLoveSection({
     setUploadingPhoto(true);
     try {
       const dataUrl = await compressImageToDataUrl(file);
-      const res = await fetch("/api/daily", {
+      const res = await albumRequest("/api/daily", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -281,9 +291,12 @@ export function DailyLoveSection({
       if (res.ok) {
         const data = (await res.json()) as { coverPolaroids: CoverPolaroid[] };
         setCoverPolaroids(data.coverPolaroids ?? []);
+        setPhotoIndex(0);
         setPhotoCaption("");
         onActivityChange?.();
       }
+    } catch {
+      window.alert("Не удалось добавить фото. Попробуй другой файл.");
     } finally {
       setUploadingPhoto(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -291,7 +304,8 @@ export function DailyLoveSection({
   }
 
   async function handleRemovePolaroid(polaroidId: string) {
-    const res = await fetch("/api/daily", {
+    if (!window.confirm("Удалить снимок с обложки? Вернуть его не получится.")) return;
+    const res = await albumRequest("/api/daily", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -321,6 +335,13 @@ export function DailyLoveSection({
       .filter((item) => !q || item.text.toLowerCase().includes(q));
   }, [confessions, pickerQuery]);
 
+  if (loadError) return (
+    <div role="alert" className="mx-auto max-w-lg px-5 py-16 text-center">
+      Не удалось загрузить записи.
+      <button className="theme-btn ml-3 rounded-full px-4 py-2" onClick={loadDaily}>Повторить</button>
+    </div>
+  );
+
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-5 py-16">
@@ -333,12 +354,18 @@ export function DailyLoveSection({
   const kiraMsg = todayEntry.fromKira;
   const isSealedForKira = userId === "kira" && egorMsg && !egorMsg.openedAt;
   const pastEntries = archive.filter((item) => item.date !== todayKey);
-  const featuredPhoto = coverPolaroids[0];
+  const currentIndex = Math.min(photoIndex, Math.max(0, coverPolaroids.length - 1));
+  const featuredPhoto = coverPolaroids[currentIndex];
+  const query = archiveQuery.trim().toLowerCase();
+  const matches = pastEntries.filter(item => !query ||
+    [item.date, formatRussianDate(item.date), item.fromEgor?.text, item.fromKira?.text]
+      .some(value => value?.toLowerCase().includes(query))
+  );
 
   return (
     <div>
       {/* 1. VYNE Editorial Hero */}
-      <section className="mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8 sm:pt-10">
+      <section className="album-cover mx-auto max-w-6xl px-5 pb-7 pt-3 sm:px-8 sm:pt-6">
         <div className="relative flex flex-col items-center justify-center py-2">
           {/* Small floating chrome accents around hero */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -360,12 +387,12 @@ export function DailyLoveSection({
           {/* Oversized backdrop title like VYNE */}
           <div
             aria-hidden="true"
-            className="font-jura pointer-events-none select-none text-center text-[15vw] leading-none font-bold tracking-tighter text-[var(--accent-text)] opacity-15 sm:text-[130px]"
+            className="font-jura pointer-events-none select-none text-center text-[min(15vw,80px)] leading-none font-bold tracking-tighter text-[var(--accent-text)] opacity-25 sm:text-[130px]"
           >
             FOR KIRA
           </div>
 
-          <div className="animate-chrome-float relative z-10 -mt-10 w-56 sm:-mt-16 sm:w-72">
+          <div className="animate-chrome-float relative z-10 -mt-10 w-44 sm:-mt-16 sm:w-60">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={
@@ -373,45 +400,32 @@ export function DailyLoveSection({
                   ? "/images/chrome-heart-light.png"
                   : "/images/chrome-heart-dark.png"
               }
-              alt="Жидкий хром сердце"
+              alt="Хромированное сердце"
               className="chrome-sculpture h-auto w-full object-contain"
             />
           </div>
         </div>
 
-        {/* Asymmetric editorial bottom row */}
-        <div className="mt-4 flex flex-col justify-between gap-6 border-t border-[var(--border-subtle)] pt-6 sm:flex-row sm:items-end">
-          <div className="space-y-1">
-            <p className="font-jura text-xs font-semibold uppercase tracking-[0.18em] text-[var(--accent-text)]">
-              Сегодняшний выпуск
-            </p>
-            <p className="font-body text-sm capitalize text-[var(--text-secondary)]">
+        <div className="cover-caption">
+          <div>
+            <p className="font-body text-sm text-[var(--text-secondary)] first-letter:uppercase">
               {formatRussianDate(todayKey)}
             </p>
+            <h1 className="font-jura mt-1 text-2xl font-bold sm:text-3xl">
+              {userId === "kira"
+                ? isSealedForKira ? "Кира, тебе письмо" : "Для тебя, Кира"
+                : kiraMsg ? "Кира ответила" : egorMsg ? "Твоё письмо Кире" : "Что напишем Кире?"}
+            </h1>
           </div>
-
-          <div className="max-w-xs space-y-3">
-            <p className="font-body text-xs leading-relaxed text-[var(--text-secondary)]">
-              Маленькое напоминание о том, как сильно мы любим друг друга,
-              общие воспоминания и планы на всю жизнь.
-            </p>
-            <button
-              type="button"
-              onClick={() =>
-                bandRef.current?.scrollIntoView({ behavior: "smooth" })
-              }
-              className="group inline-flex items-center gap-3 rounded-full bg-[var(--accent)] py-1.5 pl-5 pr-1.5 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)]"
-            >
-              <span>
-                {isSealedForKira
-                  ? "Открыть послание"
-                  : "Смотреть послание дня"}
-              </span>
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/20 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </span>
-            </button>
-          </div>
+          <button type="button" className="cover-action"
+            onClick={() => {
+              if (isSealedForKira) void handleMarkOpened("egor");
+              const destination = userId === "egor" && !egorMsg && !kiraMsg ? editorRef : bandRef;
+              destination.current?.scrollIntoView();
+            }}>
+            {isSealedForKira ? "Открыть письмо" : userId === "egor" && !egorMsg && !kiraMsg ? "Написать письмо" : "К запискам дня"}
+            <ChevronDown size={18} />
+          </button>
         </div>
       </section>
 
@@ -460,9 +474,9 @@ export function DailyLoveSection({
           </div>
 
           {/* 3 Arch-Inspired VYNE Cards */}
-          <div className="mt-10 grid gap-6 md:grid-cols-12">
+          <div className="mt-10 grid gap-6 lg:grid-cols-12">
             {/* Arch 1: Today's Love Message */}
-            <div className="vyne-arch flex flex-col justify-between p-7 pt-12 text-center sm:p-9 sm:pt-14 md:col-span-5">
+            <div className="vyne-arch flex flex-col justify-between p-7 pt-12 text-center sm:p-9 sm:pt-14 lg:col-span-5">
               {!egorMsg ? (
                 <div className="my-auto py-8">
                   <p className="font-jura text-xl font-bold">
@@ -498,7 +512,7 @@ export function DailyLoveSection({
                 <div className="animate-envelope-reveal flex h-full flex-col justify-between">
                   <div>
                     <span className="inline-block rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                      Today
+                      Сегодня
                     </span>
                     <blockquote className="font-jura mt-5 text-xl leading-relaxed font-semibold sm:text-2xl">
                       «{egorMsg.text}»
@@ -541,10 +555,10 @@ export function DailyLoveSection({
             </div>
 
             {/* Arch 2: Photo Showcase (Polaroid / Couple Photo) */}
-            <div className="vyne-arch flex flex-col justify-between p-6 pt-8 text-center md:col-span-4">
+            <div className="vyne-arch flex flex-col justify-between p-6 pt-8 text-center lg:col-span-4">
               <div className="relative mx-auto w-full max-w-[240px]">
                 <span className="mb-3 inline-block rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
-                  Moment
+                  Наш момент
                 </span>
                 <div className="relative aspect-[4/5] overflow-hidden rounded-t-full rounded-b-2xl border-4 border-white/80 bg-black/20 shadow-md">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -563,7 +577,7 @@ export function DailyLoveSection({
                       onClick={() => handleRemovePolaroid(featuredPhoto.id)}
                       title="Убрать фото"
                       aria-label="Убрать фото"
-                      className="absolute right-2 top-3 rounded-full bg-black/60 p-1.5 text-white transition hover:bg-black/80"
+                      className="absolute right-2 bottom-2 rounded-full bg-black/60 p-2.5 text-white transition hover:bg-black/80"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -574,6 +588,22 @@ export function DailyLoveSection({
                 </p>
               </div>
 
+              {coverPolaroids.length > 1 && (
+                <div className="mt-3 flex items-center justify-center gap-4">
+                  <button type="button" className="rounded-full bg-white/15 p-2.5" aria-label="Предыдущее фото"
+                    onClick={() => setPhotoIndex((currentIndex + coverPolaroids.length - 1) % coverPolaroids.length)}>
+                    <ChevronLeft size={18} />
+                  </button>
+                  <span aria-live="polite" className="font-body text-sm">{currentIndex + 1} / {coverPolaroids.length}</span>
+                  <button type="button" className="rounded-full bg-white/15 p-2.5" aria-label="Следующее фото"
+                    onClick={() => setPhotoIndex((currentIndex + 1) % coverPolaroids.length)}>
+                    <ChevronRight size={18} />
+                  </button>
+                </div>
+              )}
+              {coverPolaroids.length >= 4 ? (
+                <p className="font-body mt-4 text-sm">Все четыре места заняты. Чтобы добавить фото, убери один снимок.</p>
+              ) : (
               <div className="mt-4 space-y-2">
                 <input
                   ref={fileInputRef}
@@ -584,7 +614,7 @@ export function DailyLoveSection({
                 />
                 <input
                   type="text"
-                  value={photoCaption}
+                  maxLength={70} value={photoCaption}
                   onChange={(e) => setPhotoCaption(e.target.value)}
                   placeholder="Подпись к фото..."
                   className="w-full rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-center text-xs text-white placeholder:text-white/65 outline-none focus:bg-white/20"
@@ -596,13 +626,14 @@ export function DailyLoveSection({
                   className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#24191E] transition hover:scale-[1.02] disabled:opacity-60"
                 >
                   <Camera className="h-3.5 w-3.5" />
-                  {uploadingPhoto ? "Загружаем..." : "Загрузить ваше фото"}
+                  {uploadingPhoto ? "Загружаем..." : "Добавить фото"}
                 </button>
               </div>
+              )}
             </div>
 
             {/* Arch 3: Kira's Note / Quick Shortcuts */}
-            <div className="vyne-arch flex flex-col justify-between p-7 pt-12 text-center md:col-span-3">
+            <div className="vyne-arch flex flex-col justify-between p-7 pt-12 text-center lg:col-span-3">
               <div>
                 <span className="inline-block rounded-full bg-white/20 px-3 py-0.5 text-[10px] font-bold uppercase tracking-widest">
                   От Киры
@@ -627,7 +658,7 @@ export function DailyLoveSection({
                             kiraMsg.heart ? "fill-[#B57C8A] text-[#B57C8A]" : ""
                           }`}
                         />
-                        {kiraMsg.heart ? "Сердечко" : "Ответить ❤️"}
+                        {kiraMsg.heart ? "Сердечко" : "Поставить сердечко"}
                       </button>
                     )}
                   </div>
@@ -648,7 +679,7 @@ export function DailyLoveSection({
                   }
                   className="inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-bold text-[#24191E] transition hover:scale-[1.02]"
                 >
-                  {userId === "egor" ? "Изменить текст" : "Написать ответ"}
+                  {userId === "egor" ? "Моё признание" : kiraMsg ? "Изменить ответ" : "Написать ответ"}
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </button>
                 {onNavigateTab && (
@@ -680,7 +711,7 @@ export function DailyLoveSection({
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h2 className="font-jura text-2xl font-bold text-[var(--text-primary)]">
-                      Управление признанием
+                      Письмо для Киры
                     </h2>
                     <p className="font-body mt-0.5 text-xs text-[var(--text-secondary)]">
                       Выбери готовое из 100 или напиши от себя.
@@ -763,7 +794,7 @@ export function DailyLoveSection({
                         className="group inline-flex items-center gap-2 rounded-full bg-[var(--accent)] py-2 pl-5 pr-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
                       >
                         <span>
-                          {saving ? "Сохраняем..." : "Поставить на сегодня"}
+                          {saving ? "Сохраняем..." : "Сохранить на сегодня"}
                         </span>
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
                           <Sparkles className="h-3.5 w-3.5" />
@@ -775,7 +806,7 @@ export function DailyLoveSection({
                   <form onSubmit={handleSaveEgorManual} className="mt-5 space-y-4">
                     <textarea
                       rows={4}
-                      value={egorDraft}
+                      maxLength={1200} value={egorDraft}
                       onChange={(e) => setEgorDraft(e.target.value)}
                       placeholder="Напиши Кире своими словами..."
                       className="theme-input font-body w-full rounded-2xl p-4 text-sm leading-relaxed outline-none"
@@ -787,7 +818,7 @@ export function DailyLoveSection({
                         className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] py-2 pl-5 pr-2 text-xs font-semibold text-white transition hover:bg-[var(--accent-hover)] disabled:opacity-60"
                       >
                         <span>
-                          {saving ? "Сохраняем..." : "Поставить на сегодня"}
+                          {saving ? "Сохраняем..." : "Сохранить на сегодня"}
                         </span>
                         <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white/20">
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -831,7 +862,7 @@ export function DailyLoveSection({
                 <form onSubmit={handleSaveKiraMessage} className="mt-4 space-y-3">
                   <textarea
                     rows={3}
-                    value={kiraDraft}
+                    maxLength={1200} value={kiraDraft}
                     onChange={(e) => setKiraDraft(e.target.value)}
                     placeholder="Напиши что-нибудь тёплое для Егора..."
                     className="theme-input font-body w-full rounded-2xl p-4 text-sm leading-relaxed outline-none"
@@ -892,10 +923,17 @@ export function DailyLoveSection({
 
                 {archiveOpen && (
                   <div className="mt-4 space-y-3 border-t border-[var(--border-subtle)] pt-4">
-                    {pastEntries.map((item) => (
+                    <input type="search" className="theme-input w-full rounded-xl px-4 py-3"
+                      aria-label="Поиск по архиву" placeholder="Слова из письма или дата"
+                      value={archiveQuery} onChange={event => {
+                        setArchiveQuery(event.target.value);
+                        setArchiveLimit(10);
+                      }} />
+                    {!matches.length && <p role="status">Таких записей пока нет.</p>}
+                    {matches.slice(0, archiveLimit).map((item) => (
                       <div key={item.date} className="inset-box rounded-2xl p-4">
                         <div className="text-xs font-semibold capitalize text-[var(--text-secondary)]">
-                          {formatRussianDate(item.date)}
+                          {formatRussianDate(item.date)} {item.date.slice(0, 4)}
                         </div>
                         {item.fromEgor && (
                           <p className="font-jura mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
@@ -915,6 +953,9 @@ export function DailyLoveSection({
                         )}
                       </div>
                     ))}
+                    {matches.length > archiveLimit && (
+                      <button type="button" className="theme-btn rounded-full px-5 py-2" onClick={() => setArchiveLimit(n => n + 10)}>Показать ещё</button>
+                    )}
                   </div>
                 )}
               </div>

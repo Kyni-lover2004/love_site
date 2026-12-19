@@ -1,5 +1,6 @@
 "use client";
 
+import { albumRequest } from "@/lib/album-request";
 import {
   ArrowUpRight,
   Calendar,
@@ -77,13 +78,17 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
   const [saving, setSaving] = useState(false);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
+  const [loadError, setLoadError] = useState(false);
   const loadNotes = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
-      const res = await fetch("/api/board");
-      if (!res.ok) return;
+      const res = await albumRequest("/api/board");
+      if (!res.ok) throw new Error();
       const data = (await res.json()) as { notes: BoardNote[] };
       setNotes(data.notes ?? []);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -120,8 +125,13 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
   async function handlePhotoPick(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    const compressed = await compressImageToDataUrl(file, 640, 0.76);
-    setPhotoDataUrl(compressed);
+    try {
+      setPhotoDataUrl(await compressImageToDataUrl(file, 640, 0.76));
+    } catch {
+      window.alert("Не удалось прочитать фото. Попробуй другой файл.");
+    } finally {
+      if (fileRef.current) fileRef.current.value = "";
+    }
   }
 
   async function handleSaveNote(e: React.FormEvent) {
@@ -151,7 +161,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
             pinned,
           };
 
-      const res = await fetch("/api/board", {
+      const res = await albumRequest("/api/board", {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -168,7 +178,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
   }
 
   async function handleTogglePin(note: BoardNote) {
-    const res = await fetch("/api/board", {
+    const res = await albumRequest("/api/board", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: note.id, pinned: !note.pinned }),
@@ -180,7 +190,8 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
   }
 
   async function handleDelete(id: string) {
-    const res = await fetch(`/api/board?id=${encodeURIComponent(id)}`, {
+    if (!window.confirm("Удалить листочек? Вернуть его не получится.")) return;
+    const res = await albumRequest(`/api/board?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
     });
     if (res.ok) {
@@ -194,6 +205,13 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
     if (filterTag === "Закреплено") return note.pinned;
     return note.tag === filterTag;
   });
+
+  if (loadError) return (
+    <div role="alert" className="mx-auto max-w-lg px-5 py-16 text-center">
+      Не удалось загрузить записи.
+      <button className="theme-btn ml-3 rounded-full px-4 py-2" onClick={loadNotes}>Повторить</button>
+    </div>
+  );
 
   return (
     <div>
@@ -209,7 +227,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-jura text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-text)]">
-              Collection · Notes
+              Наши мелочи
             </p>
             <h2 className="font-jura mt-1 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
               Доска листочков и событий
@@ -464,7 +482,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                 </label>
                 <input
                   type="text"
-                  value={title}
+                  maxLength={120} value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="Например: Важная дата или смешная мысль"
                   className="theme-input w-full rounded-full px-4 py-2.5 text-sm outline-none"
@@ -477,7 +495,7 @@ export function PinboardSection({ onActivityChange }: PinboardSectionProps) {
                 </label>
                 <textarea
                   rows={4}
-                  value={content}
+                  maxLength={1500} value={content}
                   onChange={(e) => setContent(e.target.value)}
                   placeholder="Запиши сюда то, что важно запомнить..."
                   className="theme-input font-body w-full rounded-2xl p-4 text-sm leading-relaxed outline-none"

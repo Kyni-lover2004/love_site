@@ -11,6 +11,7 @@ import type {
 import { DailyLoveSection } from "./DailyLoveSection";
 import { LoginGate } from "./LoginGate";
 import { PinboardSection } from "./PinboardSection";
+import { UsSection } from "./UsSection";
 import { PlansSection } from "./PlansSection";
 import { SettingsModal } from "./SettingsModal";
 import { ThemeToggle } from "./ThemeProvider";
@@ -132,6 +133,7 @@ export function AppShell({
 
   function handleOpenNotification(item: PartnerNotification) {
     setActiveTab(item.targetTab);
+    window.scrollTo(0, 0);
     setNotifOpen(false);
     if (!item.read) {
       void handleMarkRead(item.id);
@@ -157,12 +159,17 @@ export function AppShell({
                 { id: "today", label: "Сегодня" },
                 { id: "board", label: "Листочки" },
                 { id: "plans", label: "Планы" },
+                { id: "us", label: "Мы" },
               ] as const
             ).map((item) => (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
+                aria-current={activeTab === item.id ? "page" : undefined}
+                onClick={() => {
+                  setActiveTab(item.id);
+                  window.scrollTo({ top: 0, behavior: "instant" });
+                }}
                 className={`font-jura text-xs font-semibold tracking-wide transition sm:text-sm ${
                   activeTab === item.id
                     ? "text-[var(--accent-text)] underline decoration-2 underline-offset-4"
@@ -193,7 +200,7 @@ export function AppShell({
               <button
                 type="button"
                 onClick={() => setNotifOpen((prev) => !prev)}
-                aria-label="Уведомления"
+                aria-expanded={notifOpen} aria-label="Уведомления"
                 className="theme-btn relative rounded-full p-2 transition"
               >
                 <Bell className="h-4 w-4" />
@@ -205,7 +212,7 @@ export function AppShell({
               </button>
 
               {notifOpen && (
-                <div className="scrap-modal animate-page-enter absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl p-3 sm:w-96">
+                <div className="notification-list scrap-modal animate-page-enter absolute right-0 mt-2 w-80 overflow-hidden rounded-2xl p-3 sm:w-96">
                   <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-2 pb-2.5">
                     <span className="text-sm font-semibold text-[var(--text-primary)]">
                       Уведомления
@@ -306,7 +313,7 @@ export function AppShell({
             <DailyLoveSection
               userId={userId}
               onActivityChange={fetchNotifications}
-              onNavigateTab={setActiveTab}
+              onNavigateTab={tab => { setActiveTab(tab); window.scrollTo(0, 0); }}
             />
           </div>
         )}
@@ -315,6 +322,7 @@ export function AppShell({
             <PinboardSection onActivityChange={fetchNotifications} />
           </div>
         )}
+        {activeTab === "us" && <UsSection userId={userId} />}
         {activeTab === "plans" && (
           <div key="plans" className="animate-page-enter">
             <PlansSection onActivityChange={fetchNotifications} />

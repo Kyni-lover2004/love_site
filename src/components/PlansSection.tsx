@@ -1,5 +1,6 @@
 "use client";
 
+import { albumRequest } from "@/lib/album-request";
 import {
   ArrowUpRight,
   CheckCircle2,
@@ -90,13 +91,17 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
   const [newStepText, setNewStepText] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const [loadError, setLoadError] = useState(false);
   const loadPlans = useCallback(async () => {
     setLoading(true);
+    setLoadError(false);
     try {
-      const res = await fetch("/api/plans");
-      if (!res.ok) return;
+      const res = await albumRequest("/api/plans");
+      if (!res.ok) throw new Error();
       const data = (await res.json()) as { plans: PlanItem[] };
       setPlans(data.plans ?? []);
+    } catch {
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -132,7 +137,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
 
   function addChecklistStep() {
     const t = newStepText.trim();
-    if (!t) return;
+    if (!t || checklist.length >= 15) return;
     setChecklist((prev) => [
       ...prev,
       { id: `step-${Date.now()}-${Math.random()}`, text: t, done: false },
@@ -165,7 +170,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
             checklist,
           };
 
-      const res = await fetch("/api/plans", {
+      const res = await albumRequest("/api/plans", {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
@@ -183,7 +188,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
 
   async function handleCycleStatus(plan: PlanItem) {
     const nextStatus = STATUS_META[plan.status].next;
-    const res = await fetch("/api/plans", {
+    const res = await albumRequest("/api/plans", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: plan.id, status: nextStatus }),
@@ -201,7 +206,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
     const nextChecklist = plan.checklist.map((item) =>
       item.id === itemId ? { ...item, done: !item.done } : item
     );
-    const res = await fetch("/api/plans", {
+    const res = await albumRequest("/api/plans", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: plan.id, checklist: nextChecklist }),
@@ -213,7 +218,8 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
   }
 
   async function handleDeletePlan(id: string) {
-    const res = await fetch(`/api/plans?id=${encodeURIComponent(id)}`, {
+    if (!window.confirm("Удалить план со всеми шагами? Вернуть его не получится.")) return;
+    const res = await albumRequest(`/api/plans?id=${encodeURIComponent(id)}`, {
       method: "DELETE",
     });
     if (res.ok) {
@@ -228,13 +234,27 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
     const chosen = candidates[Math.floor(Math.random() * candidates.length)];
     setHorizonFilter("all");
     setHighlightedId(chosen.id);
-    setTimeout(() => setHighlightedId(null), 4000);
+
   }
+
+  useEffect(() => {
+    if (!highlightedId) return;
+    document.getElementById("plan-" + highlightedId)?.scrollIntoView({ block: "center" });
+    const timer = setTimeout(() => setHighlightedId(null), 4000);
+    return () => clearTimeout(timer);
+  }, [highlightedId]);
 
   const doneCount = plans.filter((p) => p.status === "done").length;
   const activeCount = plans.length - doneCount;
   const visiblePlans = plans.filter(
     (p) => horizonFilter === "all" || p.horizon === horizonFilter
+  );
+
+  if (loadError) return (
+    <div role="alert" className="mx-auto max-w-lg px-5 py-16 text-center">
+      Не удалось загрузить записи.
+      <button className="theme-btn ml-3 rounded-full px-4 py-2" onClick={loadPlans}>Повторить</button>
+    </div>
   );
 
   return (
@@ -251,7 +271,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-jura text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-text)]">
-              Future · Roadmap
+              Вместе
             </p>
             <h2 className="font-jura mt-1 text-3xl font-bold text-[var(--text-primary)] sm:text-4xl">
               Наши планы на будущее
@@ -360,7 +380,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
 
                 return (
                   <article
-                    key={plan.id}
+                    key={plan.id} id={"plan-" + plan.id}
                     className={`flex flex-col justify-between rounded-t-[44px] rounded-b-3xl border p-6 text-[#24191E] shadow-lg transition duration-300 hover:-translate-y-1 ${hMeta.card} ${
                       isHighlighted ? "ring-4 ring-white" : ""
                     }`}
@@ -492,7 +512,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                 </label>
                 <input
                   type="text"
-                  value={title}
+                  maxLength={140} value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   required
                   placeholder="Например: Поехать на пару дней к морю"
@@ -524,7 +544,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                   </label>
                   <input
                     type="text"
-                    value={targetLabel}
+                    maxLength={60} value={targetLabel}
                     onChange={(e) => setTargetLabel(e.target.value)}
                     placeholder="Например: Весна 2027"
                     className="theme-input w-full rounded-full px-4 py-2.5 text-sm outline-none"
@@ -538,7 +558,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                 </label>
                 <textarea
                   rows={3}
-                  value={details}
+                  maxLength={1000} value={details}
                   onChange={(e) => setDetails(e.target.value)}
                   placeholder="Детали, места, атмосфера..."
                   className="theme-input font-body w-full rounded-2xl p-4 text-sm leading-relaxed outline-none"
@@ -576,7 +596,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                 <div className="flex gap-2">
                   <input
                     type="text"
-                    value={newStepText}
+                    disabled={checklist.length >= 15} maxLength={140} value={newStepText}
                     onChange={(e) => setNewStepText(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === "Enter") {
@@ -589,7 +609,7 @@ export function PlansSection({ onActivityChange }: PlansSectionProps) {
                   />
                   <button
                     type="button"
-                    onClick={addChecklistStep}
+                    disabled={checklist.length >= 15} onClick={addChecklistStep}
                     className="theme-btn rounded-full px-4 py-2 text-xs font-semibold"
                   >
                     + Шаг

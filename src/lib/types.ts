@@ -9,7 +9,7 @@ export type PlanHorizon = "soon" | "month" | "travel" | "someday";
 export type PlanStatus = "idea" | "planned" | "done";
 
 export interface AppTabItem {
-  tab: "today" | "board" | "plans";
+  tab: "today" | "board" | "plans" | "us";
 }
 
 export type AppTab = AppTabItem["tab"];
@@ -88,6 +88,7 @@ export interface PartnerNotification {
     | "love_message"
     | "heart"
     | "kiss"
+    | "miss_you"
     | "photo_added"
     | "opened";
   title: string;

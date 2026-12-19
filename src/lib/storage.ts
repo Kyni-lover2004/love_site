@@ -1,5 +1,6 @@
 import { Redis } from "@upstash/redis";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile, rename, unlink } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
 import path from "node:path";
 import type { StorageBackend, StoreState } from "./types";
 
@@ -282,11 +283,9 @@ export async function readStore(): Promise<StoreState> {
   try {
     const content = await readFile(filePath, "utf8");
     return normalizeStore(JSON.parse(content) as Partial<StoreState>);
-  } catch {
-    const initial = createInitialStore();
-    await mkdir(path.dirname(filePath), { recursive: true });
-    await writeFile(filePath, JSON.stringify(initial, null, 2), "utf8");
-    return initial;
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    return createInitialStore();
   }
 }
 
@@ -306,7 +305,13 @@ export async function mutateStore<T>(
       } else {
         const filePath = getLocalFilePath();
         await mkdir(path.dirname(filePath), { recursive: true });
-        await writeFile(filePath, JSON.stringify(current, null, 2), "utf8");
+        const temp = filePath + "." + randomUUID();
+        try {
+          await writeFile(temp, JSON.stringify(current, null, 2), "utf8");
+          await rename(temp, filePath);
+        } finally {
+          await unlink(temp).catch(() => undefined);
+        }
       }
     }
 

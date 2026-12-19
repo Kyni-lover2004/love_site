@@ -38,29 +38,31 @@ export function pushPartnerNotification(
 
 export async function sendTelegramAlert(
   notification: PartnerNotification
-): Promise<void> {
+): Promise<boolean> {
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
-  if (!botToken) return;
+  if (!botToken) return false;
 
   const chatId =
     notification.recipient === "egor"
       ? process.env.EGOR_TELEGRAM_CHAT_ID
       : process.env.KIRA_TELEGRAM_CHAT_ID;
 
-  if (!chatId) return;
+  if (!chatId) return false;
 
   const text = `${notification.title}\n\n${notification.preview}`;
   try {
-    await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
       method: "POST",
+      signal: AbortSignal.timeout(6000),
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: chatId,
         text,
       }),
     });
+    return response.ok && (await response.json()).ok === true;
   } catch {
-    // Non-fatal: in-app notification is already saved
+    return false;
   }
 }
 

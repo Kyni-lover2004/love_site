@@ -65,11 +65,11 @@ export async function GET(req: Request) {
 
   const latestStore = await readStore();
   const archive = Object.values(latestStore.dailyEntries)
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 20);
+    .filter((entry) => entry.date < date)
+    .sort((a, b) => b.date.localeCompare(a.date));
 
   return NextResponse.json({
-    todayEntry: todayEntry ?? { date },
+    todayEntry: latestStore.dailyEntries[date] ?? { date },
     archive,
     dailySettings: latestStore.dailySettings,
     coverPolaroids: latestStore.coverPolaroids,
@@ -126,10 +126,8 @@ export async function POST(req: Request) {
     };
 
     const result = await mutateStore((state) => {
+      if (state.coverPolaroids.length >= 4) return null;
       state.coverPolaroids.unshift(polaroid);
-      if (state.coverPolaroids.length > 4) {
-        state.coverPolaroids = state.coverPolaroids.slice(0, 4);
-      }
       const notif = pushPartnerNotification(state, {
         actor: userId,
         kind: "photo_added",
@@ -143,6 +141,7 @@ export async function POST(req: Request) {
       return { coverPolaroids: state.coverPolaroids, notif };
     });
 
+    if (!result) return NextResponse.json({ error: "На обложке уже четыре фото. Сначала убери одно из них." }, { status: 409 });
     await sendTelegramAlert(result.notif);
     return NextResponse.json({ coverPolaroids: result.coverPolaroids });
   }
